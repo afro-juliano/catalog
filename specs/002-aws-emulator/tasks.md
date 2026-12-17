@@ -12,8 +12,8 @@ A pesquisa documental inicial está concluída. Nenhum contrato ou teste em AWS 
 
 ## 2. Execução isolada
 
-- [ ] **T006 — Implementar preflight.** Validar versão/commit, health HTTPS, CA, SigV4 e `sts:GetCallerIdentity` na conta `000000000000`. **Verificação:** CA-AWS-001/002 e cenário negativo sem desabilitar autenticação.
-- [ ] **T007 — Bloquear AWS real nos testes locais.** Aplicar allowlist de ambiente, endpoint obrigatório, rede interna e remoção de credenciais externas. **Verificação:** tentativa de endpoint externo falha sem tráfego e nenhum segredo aparece nos logs.
+- [x] **T006 — Implementar preflight.** Validar versão/commit, health HTTPS, CA, SigV4 e `sts:GetCallerIdentity` na conta `000000000000`. **Evidência:** CA-AWS-001/002 aprovados em duas execuções reais da spec 001 T014; autenticação inválida foi rejeitada e o certificado foi verificado via CA temporária. A limitação de SAN e o uso de loopback exclusivamente no preflight estão registrados na seção 9; nenhum contrato da aplicação foi antecipado.
+- [x] **T007 — Bloquear AWS real nos testes locais.** Aplicar allowlist de ambiente, endpoint obrigatório, rede interna e remoção de credenciais externas. **Evidência:** teste de endpoint externo falha antes de executar `curl` ou `aws`, inclusive sob `--network none`; testes automatizados confirmam que nenhuma ferramenta é chamada. A rede de teste é interna e a configuração não propaga credenciais externas, conforme spec 001 T009/T013/T014. Nenhum segredo apareceu nos logs.
 - [ ] **T008 — Garantir estado limpo e teardown.** Criar emulador e volumes novos por execução, com cleanup após sucesso, falha e interrupção. **Verificação:** CA-AWS-011 e inspeção de recursos Docker remanescentes.
 
 ## 3. Contratos por integração

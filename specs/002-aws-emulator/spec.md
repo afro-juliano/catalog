@@ -224,6 +224,7 @@ Uma fatia que use operação ainda não listada estará com a especificação in
 
 ## 9. Regras de contrato local
 
+0. A versão fixada emite certificado apenas para `localhost`, `127.0.0.1` e `::1`, sem configuração documentada para SAN personalizada ([limitação acompanhada na issue aws/aws-emulator#23](https://github.com/aws/aws-emulator/issues/23)). O preflight pode compartilhar o namespace de rede do emulador e usar loopback; contratos da aplicação em containers separados continuam bloqueados até existir uma solução TLS explícita que preserve verificação e SigV4.
 1. Cada execução usará emulador novo, estado em memória limpo, SigV4, CA e credenciais temporárias.
 2. O preflight exigirá `sts:GetCallerIdentity` com conta `000000000000` antes de qualquer outro teste.
 3. Variáveis capazes de fornecer credenciais reais serão removidas e endpoints AWS reais serão bloqueados pela rede de teste.

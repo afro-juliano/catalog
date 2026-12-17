@@ -137,6 +137,8 @@ A CLI `0.92.0` adiciona `label=disable` automaticamente no modo Podman. No host 
 - Nenhum container terá acesso a `/var/run/docker.sock`, credenciais do host ou diretórios sensíveis fora do checkout.
 - Bind mounts de código serão permitidos somente no perfil de desenvolvimento. Testes usarão conteúdo copiado para a imagem ou mounts somente leitura explicitamente necessários.
 - Volumes de credenciais e CA do emulador serão próprios, temporários e compartilhados somente com os containers que precisam deles.
+- O preflight `aws-cli` compartilhará o namespace de rede do emulador e usará `https://127.0.0.1:9297`, cujo nome está no certificado gerado. Esse modo é restrito ao preflight: não compartilha credenciais além do volume temporário nem resolve o acesso da aplicação ou do PostgreSQL em outra rede.
+- A versão `1.0.1111` gera o certificado somente para `localhost`, `127.0.0.1` e `::1`, sem opção documentada de SAN personalizada. A futura integração da aplicação deverá resolver essa limitação antes dos contratos, sem desativar verificação TLS ou autenticação SigV4.
 - Cada execução de teste preservará seu código de saída e removerá containers, redes e volumes temporários, inclusive após falha ou interrupção.
 
 ## 5. Interface canônica planejada

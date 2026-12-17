@@ -10,6 +10,16 @@ x-container-defaults: &container-defaults
   networks:
     - catalog
 
+x-preflight-container-defaults: &preflight-container-defaults
+  privileged: false
+  init: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 512
+  mem_limit: 512m
+
 x-aws-environment: &aws-environment
   AWS_REGION: us-east-1
   AWS_DEFAULT_REGION: us-east-1
@@ -137,18 +147,24 @@ services:
     restart: "no"
 
   aws-cli:
-    <<: *container-defaults
+    <<: *preflight-container-defaults
     profiles: [test, aws-local]
     image: ${AWS_CLI_IMAGE}
     user: "10001:10001"
-    environment: *aws-environment
+    environment:
+      <<: *aws-environment
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+    network_mode: service:aws-emulator
     volumes:
       - aws-client:/run/aws:ro
+      - ./scripts/lib/aws-preflight.sh:/usr/local/bin/aws-preflight:ro
     depends_on:
+      aws-emulator:
+        condition: service_healthy
       aws-bootstrap:
         condition: service_completed_successfully
     working_dir: /workspace
-    command: ["sts", "get-caller-identity"]
+    entrypoint: ["/bin/sh", "/usr/local/bin/aws-preflight"]
     mem_limit: 256m
 
   terraform:
