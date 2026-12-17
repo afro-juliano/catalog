@@ -143,3 +143,33 @@ def test_unit_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
     )
     assert result.returncode == 7
     assert "down --volumes --remove-orphans" in log.read_text()
+
+
+def test_integration_waits_for_clean_postgres_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog(
+        "test", "integration", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-integration-" in calls
+    assert "build app" in calls
+    assert "up --detach --wait postgres" in calls
+    assert "run --rm --no-deps integration" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_integration_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"run --rm --no-deps integration"*) exit 9 ;; esac\n'
+        "exit 0",
+    )
+    result = run_catalog(
+        "test", "integration", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 9
+    assert "down --volumes --remove-orphans" in log.read_text()

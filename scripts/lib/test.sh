@@ -27,6 +27,13 @@ catalog_test_unit() {
     catalog_compose_test --profile test run --rm --no-deps unit
 }
 
+catalog_test_integration() {
+    catalog_test_init integration
+    catalog_compose_test --profile dev --profile test build app
+    catalog_compose_test --profile test up --detach --wait postgres
+    catalog_compose_test --profile test run --rm --no-deps integration
+}
+
 catalog_test() {
     level=${1:-}
     if [ "$#" -gt 0 ]; then
@@ -37,7 +44,8 @@ catalog_test() {
     fi
     case "$level" in
         unit) catalog_test_unit ;;
-        integration|contract|e2e|all)
+        integration) catalog_test_integration ;;
+        contract|e2e|all)
             catalog_die "Nível de teste ainda não implementado: $level" 2
             ;;
         *)
