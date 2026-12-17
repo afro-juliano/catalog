@@ -173,3 +173,31 @@ def test_integration_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
     )
     assert result.returncode == 9
     assert "down --volumes --remove-orphans" in log.read_text()
+
+
+def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    uname = tmp_path / "uname"
+    uname.write_text('#!/bin/sh\nprintf "x86_64\\n"\n')
+    uname.chmod(0o755)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in\n'
+        '  *"ps --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
+        '  "wait "*) printf "0\\n" ;;\n'
+        '  *"exec --no-tty aws-emulator aws-emulator -v"*) '
+        'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
+        "esac\nexit 0",
+    )
+    result = run_catalog(
+        "test", "contract", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-contract-" in calls
+    assert "build app aws-emulator" in calls
+    assert "up --detach aws-emulator aws-bootstrap" in calls
+    assert "run --rm --no-deps aws-cli" in calls
+    assert "run --rm --no-deps contract" in calls
+    assert "down --volumes --remove-orphans" in calls

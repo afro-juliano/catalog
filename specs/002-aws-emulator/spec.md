@@ -1,10 +1,10 @@
 # Especificação 002 — AWS Emulator e matriz de cobertura
 
-- **Status:** proposta; pesquisa documental concluída, contratos do projeto não implementados
+- **Status:** em implementação; pesquisa documental, preflight e contrato local de STS concluídos
 - **Fase:** 1 — Especificações de fundação
 - **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/001-base-containers/spec.md`
 - **Baseline do emulador:** `v1.0.1111`
-- **Última revisão:** 2026-12-08
+- **Última revisão:** 2026-12-16
 
 ## 1. Objetivo
 
@@ -58,7 +58,7 @@ O manifesto e o arquivo de scores possuem identificadores próprios. Antes de us
 | Coluna | Significado |
 |---|---|
 | **M — Manifesto** | A operação aparece no campo `operations` de pelo menos um teste no manifesto consultado. Isso inclui possíveis chamadas de setup/teardown e não prova que a operação seja o comportamento principal do teste. |
-| **C — Contrato local** | Um teste do projeto executou o fluxo relevante contra a baseline fixada, incluindo cenários negativos. Atualmente todas estão **pendentes**. |
+| **C — Contrato local** | Um teste do projeto executou o fluxo relevante contra a baseline fixada, incluindo cenários negativos. Atualmente apenas STS está **aprovado**; as demais integrações estão **pendentes**. |
 | **R — AWS real** | O comportamento relevante foi validado em AWS real efêmera, com aprovação e teardown. Atualmente nenhuma validação foi executada. |
 
 Classificações adicionais permitidas durante atualizações:
@@ -86,13 +86,15 @@ Como existem falhas publicadas em todos os serviços, nenhum fluxo será conside
 
 ## 7. Matriz inicial por operação
 
-Todas as operações abaixo foram encontradas no manifesto no commit consultado. `C=pendente` e `R=pendente` aplicam-se a todas as linhas e não serão repetidos como evidência de execução. As finalidades representam uso previsto, não código já implementado.
+Todas as operações abaixo foram encontradas no manifesto no commit consultado. Somente `sts:GetCallerIdentity` possui `C=sim`; as demais operações continuam com `C=pendente`. Todas permanecem `R=pendente`. As finalidades representam uso previsto, não código já implementado.
 
 ### 7.1 STS
 
-| Operação | Finalidade prevista | M |
-|---|---|---|
-| `sts:GetCallerIdentity` | Preflight obrigatório e confirmação da conta `000000000000`. | sim |
+| Operação | Finalidade prevista | M | C | R |
+|---|---|---|---|---|
+| `sts:GetCallerIdentity` | Preflight obrigatório e confirmação da conta `000000000000`. | sim | sim | pendente |
+
+**Evidência local:** `tests/contract/test_sts.py` executou cenário positivo e rejeição de credenciais inválidas na baseline `1.0.1111`; `test contract` também executou o preflight e limpou o estado. Isso não valida autorização IAM na AWS real.
 
 ### 7.2 S3
 

@@ -243,13 +243,15 @@ def test_aws_clients_use_only_temporary_shared_credentials() -> None:
         ), name
         expected_endpoint = (
             "https://127.0.0.1:9297"
-            if name == "aws-cli"
+            if name in {"aws-cli", "contract"}
             else "https://aws-emulator:9297"
         )
         assert service["environment"]["AWS_ENDPOINT_URL"] == expected_endpoint
         assert service["environment"]["AWS_EC2_METADATA_DISABLED"] == "true"
-    assert services["aws-cli"]["network_mode"] == "service:aws-emulator"
-    assert "networks" not in services["aws-cli"]
+    for name in ("aws-cli", "contract"):
+        assert services[name]["network_mode"] == "service:aws-emulator"
+        assert "networks" not in services[name]
+    assert services["contract"]["user"] == "10001:10001"
     bootstrap = services["aws-bootstrap"]
     assert bootstrap["user"] == "10001:10001"
     assert "aws-emulator-state:/home/emulator/.aws/emulator:ro" in bootstrap["volumes"]

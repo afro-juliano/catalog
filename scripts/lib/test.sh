@@ -34,6 +34,14 @@ catalog_test_integration() {
     catalog_compose_test --profile test run --rm --no-deps integration
 }
 
+catalog_test_contract() {
+    catalog_test_init contract
+    catalog_load_versions
+    catalog_compose_test --profile dev --profile test build app aws-emulator
+    catalog_aws_check
+    catalog_compose_test --profile test run --rm --no-deps contract
+}
+
 catalog_test() {
     level=${1:-}
     if [ "$#" -gt 0 ]; then
@@ -45,7 +53,8 @@ catalog_test() {
     case "$level" in
         unit) catalog_test_unit ;;
         integration) catalog_test_integration ;;
-        contract|e2e|all)
+        contract) catalog_test_contract ;;
+        e2e|all)
             catalog_die "Nível de teste ainda não implementado: $level" 2
             ;;
         *)

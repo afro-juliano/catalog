@@ -184,7 +184,7 @@ devcontainer exec --docker-path podman --workspace-folder . <comando>
 
 A CLI injeta `keep-id` para o usuário não-root e `label=disable` no modo Podman. Em hosts com SELinux, revise essa última opção antes do uso. Remova o devcontainer pelo ID retornado por `up`, com `podman rm -f <container-id>`, quando o sandbox não for mais necessário.
 
-O wrapper `./scripts/catalog` valida Docker Engine e Compose v2. Os comandos `setup`, `build`, `up`, `down`, `ps`, `logs`, `clean [--yes]`, `aws-check`, `test unit` e `test integration` já estão implementados. Lifecycle PostgreSQL, preflight do emulador, testes unitários sem dependências e integração com banco novo foram validados. O `up` completo e as migrations de domínio dependem do walking skeleton. Os demais subcomandos informam explicitamente que ainda não foram implementados.
+O wrapper `./scripts/catalog` valida Docker Engine e Compose v2. Os comandos `setup`, `build`, `up`, `down`, `ps`, `logs`, `clean [--yes]`, `aws-check`, `test unit`, `test integration` e `test contract` já estão implementados. Lifecycle PostgreSQL, preflight do emulador, testes unitários sem dependências, integração com banco novo e contrato STS foram validados. O `up` completo e as migrations de domínio dependem do walking skeleton. Os demais subcomandos informam explicitamente que ainda não foram implementados.
 
 Durante a criação da base de containers, atualize esta seção com os comandos reais para:
 
@@ -215,4 +215,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Continuar a implementação da fatia `specs/001-base-containers/` a partir de T017, mantendo a matriz de `specs/002-aws-emulator/` atualizada. O walking skeleton local vem depois da base de containers. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.
+Continuar a implementação da fatia `specs/001-base-containers/` a partir de T018, mantendo a matriz de `specs/002-aws-emulator/` atualizada. O walking skeleton local vem depois da base de containers. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.

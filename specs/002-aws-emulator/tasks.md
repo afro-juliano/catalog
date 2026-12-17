@@ -1,6 +1,6 @@
 # Tarefas 002 — AWS Emulator e matriz de cobertura
 
-A pesquisa documental inicial está concluída. Nenhum contrato ou teste em AWS real foi executado.
+A pesquisa documental inicial e o contrato local de STS estão concluídos. Nenhum teste em AWS real foi executado; os demais contratos continuam pendentes.
 
 ## 1. Baseline e automação da matriz
 
@@ -14,7 +14,7 @@ A pesquisa documental inicial está concluída. Nenhum contrato ou teste em AWS 
 
 - [x] **T006 — Implementar preflight.** Validar versão/commit, health HTTPS, CA, SigV4 e `sts:GetCallerIdentity` na conta `000000000000`. **Evidência:** CA-AWS-001/002 aprovados em duas execuções reais da spec 001 T014; autenticação inválida foi rejeitada e o certificado foi verificado via CA temporária. A limitação de SAN e o uso de loopback exclusivamente no preflight estão registrados na seção 9; nenhum contrato da aplicação foi antecipado.
 - [x] **T007 — Bloquear AWS real nos testes locais.** Aplicar allowlist de ambiente, endpoint obrigatório, rede interna e remoção de credenciais externas. **Evidência:** teste de endpoint externo falha antes de executar `curl` ou `aws`, inclusive sob `--network none`; testes automatizados confirmam que nenhuma ferramenta é chamada. A rede de teste é interna e a configuração não propaga credenciais externas, conforme spec 001 T009/T013/T014. Nenhum segredo apareceu nos logs.
-- [ ] **T008 — Garantir estado limpo e teardown.** Criar emulador e volumes novos por execução, com cleanup após sucesso, falha e interrupção. **Verificação:** CA-AWS-011 e inspeção de recursos Docker remanescentes.
+- [x] **T008 — Garantir estado limpo e teardown.** Criar emulador e volumes novos por execução, com cleanup após sucesso, falha e interrupção. **Evidência:** `test contract` usa projeto e volumes novos, com traps de saída e sinais. O contrato STS passou e falhas reais de permissão/asserção exercitaram cleanup; inspeções não encontraram containers, redes ou volumes da execução. CA-AWS-011 aprovado para o fluxo de contrato implementado.
 
 ## 3. Contratos por integração
 
