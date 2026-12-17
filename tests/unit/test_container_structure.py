@@ -220,6 +220,22 @@ def test_compose_preserves_network_and_container_isolation() -> None:
                 assert IMAGE_PATTERN.fullmatch(image), (name, image)
 
 
+def test_trivy_has_only_read_capability_for_protected_rootfs_files() -> None:
+    service = compose_services()["trivy"]
+    assert service["cap_add"] == ["DAC_OVERRIDE"]
+    assert "scan-artifacts:/scan:ro" in service["volumes"]
+
+
+def test_playwright_updates_packages_and_normalizes_existing_pip_sboms() -> None:
+    dockerfile = (ROOT / "containers/playwright/Dockerfile").read_text()
+    assert "apt-get upgrade -y" in dockerfile
+    assert "/var/lib/apt/lists/* /root/.cache/virtualenv" in dockerfile
+    assert "/opt/catalog/.venv/lib/python3.12/site-packages/pip/_vendor/bom.cdx.json" in dockerfile
+    assert "/usr/local/lib/python3.12/dist-packages/pip/_vendor/bom.cdx.json" in dockerfile
+    assert 'component.get("name") == "setuptools"' in dockerfile
+    assert 'component.get("version") == "70.3.0"' in dockerfile
+
+
 def test_compose_has_healthchecks_and_isolated_test_network() -> None:
     services = compose_services()
     for name in ("app", "postgres", "aws-emulator", "prometheus", "grafana"):

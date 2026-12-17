@@ -285,8 +285,12 @@ services:
     <<: *container-defaults
     profiles: [test]
     image: ${TRIVY_IMAGE}
+    cap_add:
+      - DAC_OVERRIDE
     volumes:
       - .:/workspace:ro
+      - scan-cache:/root/.cache/trivy
+      - scan-artifacts:/scan:ro
     working_dir: /workspace
     entrypoint: ["trivy"]
     command: ["--version"]
@@ -334,3 +338,5 @@ volumes:
   aws-client:
   prometheus-data:
   grafana-data:
+  scan-cache:
+  scan-artifacts:

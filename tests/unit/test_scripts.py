@@ -29,6 +29,12 @@ def install_docker_stub(path: Path, body: str) -> None:
     script.chmod(0o755)
 
 
+def install_uname_stub(path: Path) -> None:
+    script = path / "uname"
+    script.write_text('#!/bin/sh\nprintf "x86_64\\n"\n')
+    script.chmod(0o755)
+
+
 def test_catalog_help_lists_canonical_interface() -> None:
     result = run_catalog("help")
     assert result.returncode == 0
@@ -78,9 +84,9 @@ def test_catalog_diagnoses_missing_compose(tmp_path: Path) -> None:
 
 def test_catalog_reports_pending_command_after_preflight(tmp_path: Path) -> None:
     install_docker_stub(tmp_path, "exit 0")
-    result = run_catalog("scan", path=tmp_path)
+    result = run_catalog("migrate", path=tmp_path)
     assert result.returncode == 2
-    assert "ainda não implementado: scan" in result.stderr
+    assert "ainda não implementado: migrate" in result.stderr
 
 
 def test_lifecycle_commands_and_down_preserves_volumes(tmp_path: Path) -> None:
@@ -114,6 +120,26 @@ def test_clean_yes_is_scoped_and_removes_volumes(tmp_path: Path) -> None:
     assert "down --volumes --remove-orphans" in calls
     assert "catalog-app:development" in calls
     assert "prune" not in calls
+
+
+def test_clean_test_mode_uses_test_override_and_same_project(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog(
+        "clean",
+        "--yes",
+        path=tmp_path,
+        extra_env={
+            "DOCKER_LOG": str(log),
+            "CATALOG_TEST_MODE": "true",
+            "COMPOSE_PROJECT_NAME": "catalog-ci-unit",
+        },
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "--project-name catalog-ci-unit" in calls
+    assert "--file" in calls and "compose.test.yaml" in calls
+    assert "down --volumes --remove-orphans" in calls
 
 
 def test_unit_builds_and_runs_without_dependencies_then_cleans_up(tmp_path: Path) -> None:
@@ -177,9 +203,7 @@ def test_integration_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
 
 def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) -> None:
     log = tmp_path / "docker.log"
-    uname = tmp_path / "uname"
-    uname.write_text('#!/bin/sh\nprintf "x86_64\\n"\n')
-    uname.chmod(0o755)
+    install_uname_stub(tmp_path)
     install_docker_stub(
         tmp_path,
         'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
@@ -252,4 +276,62 @@ def test_infra_validate_initializes_and_validates_both_envs(tmp_path: Path) -> N
     for environment in ("local", "aws"):
         assert f"infra/envs/{environment} init -backend=false -input=false" in calls
         assert f"infra/envs/{environment} validate -no-color" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_scan_covers_dependencies_code_iac_and_images(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("scan", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-scan-" in calls
+    assert "python -m bandit -r app tests -lll" in calls
+    assert "python -m pip_audit --local" in calls
+    assert "image --download-db-only" in calls
+    for archive in ("app-development", "app-runtime", "aws-emulator", "playwright"):
+        assert f"rootfs /scan/{archive}" in calls
+        assert f"rm -rf -- /scan/{archive}" in calls
+    assert ".tar" not in calls
+    assert "--cap-add DAC_OVERRIDE" in calls
+    assert "--scanners vuln,secret,misconfig" in calls
+    assert "--severity HIGH,CRITICAL" in calls
+    assert "--ignore-unfixed" in calls
+    assert "--directory /workspace/infra --framework terraform" in calls
+    assert "--directory /workspace/containers --framework dockerfile" in calls
+    assert calls.count("--skip-check CKV_DOCKER_2,CKV_DOCKER_7") == 2
+    checkov_calls = [line for line in calls.splitlines() if "checkov" in line]
+    assert all("--check HIGH,CRITICAL" not in line for line in checkov_calls)
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_scan_preserves_vulnerability_failure_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"python -m pip_audit"*) exit 23 ;; esac\n'
+        "exit 0",
+    )
+    result = run_catalog("scan", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 23
+    assert "down --volumes --remove-orphans" in log.read_text()
+
+
+def test_scan_preserves_image_failure_and_removes_rootfs(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"trivy rootfs /scan/app-development"*) exit 1 ;; esac\n'
+        "exit 0",
+    )
+    result = run_catalog("scan", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 1
+    calls = log.read_text()
+    assert "rm -rf -- /scan/app-development" in calls
+    assert "rootfs /scan/app-runtime" not in calls
     assert "down --volumes --remove-orphans" in calls

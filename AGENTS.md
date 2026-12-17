@@ -184,7 +184,30 @@ devcontainer exec --docker-path podman --workspace-folder . <comando>
 
 A CLI injeta `keep-id` para o usuário não-root e `label=disable` no modo Podman. Em hosts com SELinux, revise essa última opção antes do uso. Remova o devcontainer pelo ID retornado por `up`, com `podman rm -f <container-id>`, quando o sandbox não for mais necessário.
 
-O wrapper `./scripts/catalog` valida Docker Engine e Compose v2. Os comandos `setup`, `build`, `up`, `down`, `ps`, `logs`, `clean [--yes]`, `aws-check`, `test unit`, `test integration`, `test contract`, `lint`, `typecheck`, `infra fmt` e `infra validate` já estão implementados. Lifecycle PostgreSQL, preflight do emulador, testes unitários sem dependências, integração com banco novo, contrato STS, qualidade estática e validação estática Terraform foram validados. O `up` completo, E2E e migrations de domínio dependem do walking skeleton. Os demais subcomandos informam explicitamente que ainda não foram implementados.
+O wrapper `./scripts/catalog` valida Docker Engine e Compose v2 e executa todo toolchain em containers. Comandos já implementados e verificados localmente:
+
+```sh
+./scripts/catalog setup
+./scripts/catalog build
+./scripts/catalog up postgres
+./scripts/catalog down
+./scripts/catalog ps
+./scripts/catalog logs postgres
+./scripts/catalog test unit
+./scripts/catalog test integration
+./scripts/catalog test contract
+./scripts/catalog lint
+./scripts/catalog typecheck
+./scripts/catalog infra fmt
+./scripts/catalog infra validate
+./scripts/catalog aws-check
+./scripts/catalog scan
+./scripts/catalog clean --yes
+```
+
+O `up` completo, `test e2e`, `test all`, `migrate`, `seed` e `infra test` ainda dependem das fatias correspondentes e informam explicitamente quando não estão disponíveis. T018, T019 e T021 aguardam o walking skeleton; T023 aguarda módulos Terraform e operações classificadas na matriz. Os testes de integração atuais cobrem somente a fundação do PostgreSQL, não migrations de domínio. Os contratos atuais cobrem STS positivo e negativo; não comprovam operações ECS, IAM ou S3 ainda não implementadas.
+
+O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; uma execução no GitHub Actions não deve ser presumida sem evidência do serviço.
 
 Durante a criação da base de containers, atualize esta seção com os comandos reais para:
 
@@ -215,4 +238,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Continuar a implementação da fatia `specs/001-base-containers/` por T024, mantendo a matriz de `specs/002-aws-emulator/` atualizada. T018, T019 e T021 aguardam o walking skeleton; T023 aguarda módulos e operações classificadas na matriz. T020 e T022 foram concluídas antecipadamente. O walking skeleton local virá após o restante da base de containers. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.
+Criar a especificação e implementar o walking skeleton local, depois retomar T018, T019 e T021 da fatia `specs/001-base-containers/`. T023 continua aguardando módulos e operações classificadas na matriz de `specs/002-aws-emulator/`. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.

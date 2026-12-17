@@ -1,0 +1,87 @@
+name: local-validation
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  AWS_ACCESS_KEY_ID: ""
+  AWS_SECRET_ACCESS_KEY: ""
+  AWS_SESSION_TOKEN: ""
+  AWS_PROFILE: ""
+  AWS_EC2_METADATA_DISABLED: "true"
+  CATALOG_TEST_MODE: "true"
+
+jobs:
+  unit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-unit
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog test unit
+      - if: always()
+        run: ./scripts/catalog clean --yes
+
+  integration:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-integration
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog test integration
+      - if: always()
+        run: ./scripts/catalog clean --yes
+
+  contract:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-contract
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog test contract
+      - if: always()
+        run: ./scripts/catalog clean --yes
+
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-quality
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog lint
+      - run: ./scripts/catalog typecheck
+      - run: ./scripts/catalog infra fmt
+      - run: ./scripts/catalog infra validate
+      - if: always()
+        run: ./scripts/catalog clean --yes
+
+  scan:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-scan
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog scan
+      - if: always()
+        run: ./scripts/catalog clean --yes

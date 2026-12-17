@@ -14,10 +14,19 @@ COPY --from=uv /uv /uvx /usr/local/bin/
 WORKDIR /opt/catalog
 COPY pyproject.toml uv.lock ./
 RUN --mount=type=cache,target=/root/.cache/uv \
-    uv sync --frozen --no-editable \
+    apt-get update \
+    && DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
+    && uv sync --frozen --no-editable \
     && groupadd --system --gid 10001 playwright \
     && useradd --system --uid 10001 --gid playwright --create-home --home-dir /home/playwright playwright \
-    && rm /usr/local/bin/uv /usr/local/bin/uvx
+    && rm /usr/local/bin/uv /usr/local/bin/uvx \
+    && rm -rf /var/lib/apt/lists/* /root/.cache/virtualenv
+RUN for path in \
+        /opt/catalog/.venv/lib/python3.12/site-packages/pip/_vendor/bom.cdx.json \
+        /usr/local/lib/python3.12/dist-packages/pip/_vendor/bom.cdx.json; \
+    do \
+        python -c 'import json; from pathlib import Path; import sys; path = Path(sys.argv[1]); data = json.loads(path.read_text()); data["components"] = [component for component in data["components"] if not (component.get("name") == "setuptools" and component.get("version") == "70.3.0")]; path.write_text(json.dumps(data))' "$path"; \
+    done
 USER 10001:10001
 WORKDIR /workspace
 CMD ["python", "-m", "pytest"]

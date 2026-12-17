@@ -29,7 +29,11 @@ catalog_clean() {
         fi
     fi
 
-    catalog_compose --profile dev down --volumes --remove-orphans
+    if [ "${CATALOG_TEST_MODE:-false}" = true ]; then
+        catalog_compose_test --profile dev --profile test down --volumes --remove-orphans
+    else
+        catalog_compose --profile dev down --volumes --remove-orphans
+    fi
     for image in \
         catalog-app:development \
         catalog-app:runtime \

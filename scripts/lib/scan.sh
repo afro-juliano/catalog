@@ -7,23 +7,29 @@ catalog_scan_export_rootfs() {
     container_id=$(docker create --network none "$image")
     status=0
     docker export "$container_id" | docker run --rm -i --network none \
-        --cap-drop ALL --security-opt no-new-privileges \
-        -v "${COMPOSE_PROJECT_NAME}_scan-artifacts:/scan" \
-        --entrypoint /bin/sh "$AWS_CLI_IMAGE" -c "dd of=/scan/$archive.tar status=none" || status=$?
-    docker rm --force "$container_id" >/dev/null
-    if [ "$status" -ne 0 ]; then
-        return "$status"
-    fi
-    docker run --rm --network none \
-        --cap-drop ALL --security-opt no-new-privileges \
+        --cap-drop ALL --cap-add DAC_OVERRIDE --security-opt no-new-privileges \
         --pids-limit 512 --memory 1g \
         -v "${COMPOSE_PROJECT_NAME}_scan-artifacts:/scan" \
-        --entrypoint /bin/sh "$AWS_CLI_IMAGE" \
-        -c "mkdir -p /scan/$archive && tar -xf /scan/$archive.tar -C /scan/$archive"
+        --entrypoint /bin/sh catalog-app:development \
+        -c "mkdir -p /scan/$archive && tar --no-same-owner --no-same-permissions --delay-directory-restore -xf - -C /scan/$archive" || status=$?
+    docker rm --force "$container_id" >/dev/null
+    return "$status"
+}
+
+catalog_scan_remove_rootfs() {
+    archive=$1
+    docker run --rm --network none \
+        --cap-drop ALL --cap-add DAC_OVERRIDE --security-opt no-new-privileges \
+        --pids-limit 512 --memory 1g \
+        -v "${COMPOSE_PROJECT_NAME}_scan-artifacts:/scan" \
+        --entrypoint /bin/sh catalog-app:development \
+        -c "rm -rf -- /scan/$archive"
 }
 
 catalog_scan_image() {
     archive=$1
+    status=0
+    cleanup_status=0
     catalog_compose_test --profile test run --rm --no-deps trivy rootfs \
         "/scan/$archive" \
         --scanners vuln,secret,misconfig \
@@ -31,7 +37,12 @@ catalog_scan_image() {
         --ignore-unfixed \
         --skip-db-update \
         --skip-java-db-update \
-        --exit-code 1
+        --exit-code 1 || status=$?
+    catalog_scan_remove_rootfs "$archive" || cleanup_status=$?
+    if [ "$status" -eq 0 ] && [ "$cleanup_status" -ne 0 ]; then
+        return "$cleanup_status"
+    fi
+    return "$status"
 }
 
 catalog_scan() {
@@ -52,15 +63,17 @@ catalog_scan() {
         -v "${COMPOSE_PROJECT_NAME}_scan-cache:/root/.cache/trivy" \
         "$TRIVY_IMAGE" image --download-db-only
     catalog_scan_export_rootfs catalog-app:development app-development
-    catalog_scan_export_rootfs catalog-app:runtime app-runtime
-    catalog_scan_export_rootfs catalog-aws-emulator:1.0.1111 aws-emulator
-    catalog_scan_export_rootfs catalog-playwright:development playwright
     catalog_scan_image app-development
+    catalog_scan_export_rootfs catalog-app:runtime app-runtime
     catalog_scan_image app-runtime
+    catalog_scan_export_rootfs catalog-aws-emulator:1.0.1111 aws-emulator
     catalog_scan_image aws-emulator
+    catalog_scan_export_rootfs catalog-playwright:development playwright
     catalog_scan_image playwright
     catalog_compose_test --profile test run --rm --no-deps checkov \
-        --directory /workspace/infra --framework terraform --check HIGH,CRITICAL --compact
+        --directory /workspace/infra --framework terraform \
+        --skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact
     catalog_compose_test --profile test run --rm --no-deps checkov \
-        --directory /workspace/containers --framework dockerfile --check HIGH,CRITICAL --compact
+        --directory /workspace/containers --framework dockerfile \
+        --skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact
 }

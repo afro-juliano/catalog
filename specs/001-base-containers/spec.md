@@ -1,9 +1,9 @@
 # Especificação 001 — Base de containers e comandos canônicos
 
-- **Status:** em implementação; devcontainer, imagens, ferramentas, locks e Compose concluídos, comandos canônicos pendentes
+- **Status:** em implementação; devcontainer, imagens, ferramentas, locks, Compose e comandos canônicos disponíveis concluídos; walking skeleton e comandos dependentes pendentes
 - **Fase:** 2 — Base de containers
 - **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/002-aws-emulator/spec.md`
-- **Última revisão:** 2026-12-16
+- **Última revisão:** 2026-12-17
 
 ## 1. Objetivo
 
@@ -141,9 +141,9 @@ A CLI `0.92.0` adiciona `label=disable` automaticamente no modo Podman. No host 
 - A versão `1.0.1111` gera o certificado somente para `localhost`, `127.0.0.1` e `::1`, sem opção documentada de SAN personalizada. A futura integração da aplicação deverá resolver essa limitação antes dos contratos, sem desativar verificação TLS ou autenticação SigV4.
 - Cada execução de teste preservará seu código de saída e removerá containers, redes e volumes temporários, inclusive após falha ou interrupção.
 
-## 5. Interface canônica planejada
+## 5. Interface canônica
 
-Os comandos abaixo são o contrato a implementar; **ainda não estão disponíveis**. Nenhum comando realizará chamadas à AWS real.
+Os comandos abaixo são o contrato da interface. Os comandos dependentes do walking skeleton ou de módulos Terraform ainda não estão disponíveis e informam essa condição explicitamente. Nenhum comando realizará chamadas à AWS real.
 
 | Comando | Resultado obrigatório |
 |---|---|
@@ -179,6 +179,7 @@ Regras da interface:
 6. Falhas de build, preflight, teste ou cleanup produzirão saída não-zero; falha de cleanup será reportada sem ocultar a falha original.
 7. O CI chamará os mesmos entry points ou os mesmos comandos Compose encapsulados por eles, sem toolchain paralelo instalado no runner.
 8. A seção de comandos canônicos do `AGENTS.md` somente será atualizada depois que cada comando existir e tiver sido verificado.
+9. Os jobs locais do GitHub Actions terão somente `contents: read`, sem `id-token` nem credenciais AWS, e esvaziarão variáveis de credenciais herdadas. Cada job usará projeto Compose próprio e executará `clean --yes` com `if: always()`; ações externas serão fixadas por commit.
 
 ## 6. Requisitos de configuração
 
@@ -229,6 +230,12 @@ CA-003, CA-007, CA-009 e partes de `migrate`/`seed` dependem do walking skeleton
 
 - Imagens e dependências fixadas, verificação da assinatura do emulador e scans automatizados.
 - Nenhuma credencial permanente ou real no ambiente local.
+- `scan` falhará em vulnerabilidades `HIGH` ou `CRITICAL`; o Trivy ignorará somente achados sem correção disponível. `pip-audit` reportará qualquer vulnerabilidade conhecida e Bandit usará severidade alta.
+- O Checkov executará todas as regras locais de Terraform e Dockerfile, sem o filtro `HIGH,CRITICAL`: na versão fixada, esse filtro exige API key e, sem ela, seleciona zero regras mesmo com rede. Somente `CKV_DOCKER_2` e `CKV_DOCKER_7` serão ignoradas. A primeira não distingue imagens de jobs nem os health checks de serviços definidos no Compose; a segunda não resolve os `ARG` cujas referências completas, tags e digests já são obrigatórios e testados estruturalmente. Qualquer outro achado falhará o scan; as exceções não se aplicam a CVEs nem a regras Terraform.
+- O SBOM interno do `pip` 26.x declara `setuptools 70.3.0`, mas a distribuição não contém esse código. O build removerá somente esse componente inexistente do SBOM de terceiro, preservando todos os demais componentes e o `pip` atualizado exigido pelo `pip-audit`. Na imagem Playwright, a correção abrange os SBOMs do ambiente virtual e do pip global; o cache herdado `/root/.cache/virtualenv`, desnecessário aos testes, será removido. As rodas íntegras de `setuptools` usadas pelo virtualenv permanecem intactas. A correção reflete o filesystem final; não haverá exclusão do CVE, arquivo `.trivyignore` ou downgrade vulnerável.
+- A imagem Playwright aplicará as atualizações de segurança disponíveis para seus pacotes de sistema durante o build e removerá os índices do APT. Esse passo corrigirá pacotes presentes no filesystem, sem suprimir seus CVEs.
+- Bases públicas de vulnerabilidades poderão ser atualizadas somente na fase online dedicada do scan, em containers sem ambiente AWS ou mounts do checkout. Os scans subsequentes usarão cache e rede interna/sem rede.
+- O sistema de arquivos final de cada imagem será exportado pelo Docker e transmitido diretamente ao extrator, sem arquivo tar intermediário, em volumes temporários analisados com `trivy rootfs`. Cada rootfs será removido antes da exportação da próxima imagem para limitar o consumo de disco. Essa análise evita reportar arquivos removidos em camadas anteriores e não exclui pacotes presentes no artefato final; nenhum scanner receberá socket Docker/Podman. O extrator, o scanner e o removedor sem rede externa usarão somente a capability `DAC_OVERRIDE`, necessária para manipular e ler arquivos originalmente protegidos ou diretórios somente leitura no Docker rootless, sem modo privilegiado e sem alterar a imagem analisada. O scanner receberá o rootfs somente leitura.
 - SigV4 permanece habilitado; `--auth off` é proibido.
 - Nenhum bucket, porta ou recurso será exposto publicamente.
 
