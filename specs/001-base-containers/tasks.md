@@ -43,7 +43,7 @@ A implementação deve seguir a ordem e atualizar esta lista somente com evidên
 
 ## 7. Infraestrutura e segurança
 
-- [ ] **T022 — Implementar `infra fmt` e `infra validate`.** Executar Terraform em container sem credenciais reais. **Verificação:** CA-011 para validação estática.
+- [x] **T022 — Implementar `infra fmt` e `infra validate`.** Executar Terraform em container sem credenciais reais. **Evidência:** `infra/envs/local/main.tf` e `infra/envs/aws/main.tf` fixam Terraform `1.17.3`, sem provider, backend ou recursos nesta fase. `infra fmt` executou `fmt -check -recursive`; `infra validate` executou init com `-backend=false -input=false` e validate nos dois ambientes, ambos válidos. `TF_DATA_DIR=/tmp` evitou arquivos de inicialização no checkout; inspeção não encontrou `.terraform` ou `.tfstate`. Nenhuma operação AWS foi necessária ou executada e a matriz não foi alterada. Lint, Mypy e 42 testes unitários passaram; CA-011 aprovado somente para validação estática.
 - [ ] **T023 — Implementar `infra test` restrito.** Habilitar apenas cenários apply/destroy listados como suportados na matriz, com destroy em trap. **Verificação:** ausência de estado emulado residual e bloqueio explícito para cenários não cobertos.
 - [ ] **T024 — Implementar `scan`.** Adicionar scans de dependências, código, IaC e imagens com política de severidade versionada. **Verificação:** CA-017, incluindo teste de falha por vulnerabilidade simulada sem introduzir segredo.
 

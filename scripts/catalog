@@ -11,6 +11,7 @@ export PROJECT_ROOT
 . "$PROJECT_ROOT/scripts/lib/aws.sh"
 . "$PROJECT_ROOT/scripts/lib/test.sh"
 . "$PROJECT_ROOT/scripts/lib/quality.sh"
+. "$PROJECT_ROOT/scripts/lib/infra.sh"
 
 catalog_usage() {
     cat <<'EOF'
@@ -66,6 +67,7 @@ case "$command" in
             test) catalog_test "$@" ;;
             lint) catalog_lint "$@" ;;
             typecheck) catalog_typecheck "$@" ;;
+            infra) catalog_infra "$@" ;;
             *)
                 printf 'Comando ainda não implementado: %s\n' "$command" >&2
                 exit 2

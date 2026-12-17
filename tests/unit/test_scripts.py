@@ -225,3 +225,31 @@ def test_typecheck_runs_mypy_and_cleans_up(tmp_path: Path) -> None:
     assert "catalog-test-typecheck-" in calls
     assert "python -m mypy" in calls
     assert "down --volumes --remove-orphans" in calls
+
+
+def test_infra_fmt_runs_terraform_in_container_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog(
+        "infra", "fmt", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-infra-fmt-" in calls
+    assert "terraform fmt -check -recursive /workspace/infra" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_infra_validate_initializes_and_validates_both_envs(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog(
+        "infra", "validate", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-infra-validate-" in calls
+    for environment in ("local", "aws"):
+        assert f"infra/envs/{environment} init -backend=false -input=false" in calls
+        assert f"infra/envs/{environment} validate -no-color" in calls
+    assert "down --volumes --remove-orphans" in calls
