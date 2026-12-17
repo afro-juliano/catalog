@@ -33,7 +33,7 @@ A implementação deve seguir a ordem e atualizar esta lista somente com evidên
 
 ## 6. Testes e qualidade
 
-- [ ] **T015 — Implementar `test unit`.** Executar sem PostgreSQL ou emulador. **Verificação:** CA-006 e ausência de egress em runtime.
+- [x] **T015 — Implementar `test unit`.** Executar sem PostgreSQL ou emulador. **Evidência:** `scripts/lib/test.sh` cria projeto `catalog-test-unit-<pid>`, usa o override com rede interna, executa `run --rm --no-deps unit` e remove containers/rede/volumes por `trap`, preservando falhas. O comando real construiu a imagem e executou 35 testes com sucesso; nenhum PostgreSQL ou AWS Emulator foi iniciado e a inspeção posterior não encontrou recursos da execução. Testes do dispatcher cobrem isolamento, `--no-deps`, cleanup após sucesso e preservação do código 7 após falha. ShellCheck e Ruff passaram. CA-006 aprovado.
 - [ ] **T016 — Implementar `test integration`.** Criar banco e rede exclusivos, aguardar health e limpar em trap. **Verificação:** duas execuções limpas e cleanup induzido por falha; partes de migrations aguardam o walking skeleton.
 - [ ] **T017 — Implementar `test contract`.** Criar emulador novo, executar preflight e carregar somente contratos previstos na spec 002. **Verificação:** cenários positivos/negativos quando as integrações existirem e estado limpo por execução.
 - [ ] **T018 — Implementar `test e2e`.** Orquestrar aplicação, dependências e Playwright Python. **Verificação:** CA-009 e CA-018 após o walking skeleton.

@@ -114,3 +114,32 @@ def test_clean_yes_is_scoped_and_removes_volumes(tmp_path: Path) -> None:
     assert "down --volumes --remove-orphans" in calls
     assert "catalog-app:development" in calls
     assert "prune" not in calls
+
+
+def test_unit_builds_and_runs_without_dependencies_then_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog(
+        "test", "unit", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-unit-" in calls
+    assert "build unit" in calls
+    assert "run --rm --no-deps unit" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_unit_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"run --rm --no-deps unit"*) exit 7 ;; esac\n'
+        "exit 0",
+    )
+    result = run_catalog(
+        "test", "unit", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 7
+    assert "down --volumes --remove-orphans" in log.read_text()

@@ -1,0 +1,47 @@
+#!/bin/sh
+
+catalog_test_cleanup() {
+    status=$?
+    trap - EXIT
+    if ! catalog_compose_test --profile test down --volumes --remove-orphans; then
+        if [ "$status" -eq 0 ]; then
+            status=1
+        fi
+    fi
+    exit "$status"
+}
+
+catalog_test_init() {
+    COMPOSE_PROJECT_NAME=${COMPOSE_PROJECT_NAME:-catalog-test-$1-$$}
+    CATALOG_TEST_MODE=true
+    export COMPOSE_PROJECT_NAME CATALOG_TEST_MODE
+    trap catalog_test_cleanup EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+}
+
+catalog_test_unit() {
+    catalog_test_init unit
+    catalog_compose_test --profile test build unit
+    catalog_compose_test --profile test run --rm --no-deps unit
+}
+
+catalog_test() {
+    level=${1:-}
+    if [ "$#" -gt 0 ]; then
+        shift
+    fi
+    if [ "$#" -ne 0 ]; then
+        catalog_die "Uso: ./scripts/catalog test <unit|integration|contract|e2e|all>" 64
+    fi
+    case "$level" in
+        unit) catalog_test_unit ;;
+        integration|contract|e2e|all)
+            catalog_die "Nível de teste ainda não implementado: $level" 2
+            ;;
+        *)
+            catalog_die "Uso: ./scripts/catalog test <unit|integration|contract|e2e|all>" 64
+            ;;
+    esac
+}

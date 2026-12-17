@@ -215,4 +215,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Continuar a implementação da fatia `specs/001-base-containers/` a partir de T015, mantendo a matriz de `specs/002-aws-emulator/` atualizada. O walking skeleton local vem depois da base de containers. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.
+Continuar a implementação da fatia `specs/001-base-containers/` a partir de T016, mantendo a matriz de `specs/002-aws-emulator/` atualizada. O walking skeleton local vem depois da base de containers. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.
