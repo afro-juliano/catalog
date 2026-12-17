@@ -3,10 +3,11 @@ import re
 import shlex
 from copy import deepcopy
 from pathlib import Path
-from typing import Any
+from typing import Any, cast
 
 import pytest
 import yaml
+from yaml.nodes import Node, SequenceNode
 
 ROOT = Path(__file__).resolve().parents[2]
 COMPOSE_PATHS = (ROOT / "compose.yaml", ROOT / "compose.test.yaml")
@@ -17,15 +18,17 @@ class ComposeLoader(yaml.SafeLoader):
     pass
 
 
-ComposeLoader.add_constructor(
-    "!reset", lambda loader, node: loader.construct_sequence(node)
-)
+def construct_reset(loader: yaml.SafeLoader, node: Node) -> list[Any]:
+    return loader.construct_sequence(cast(SequenceNode, node))
+
+
+ComposeLoader.add_constructor("!reset", construct_reset)
 
 
 def load_compose(path: Path) -> dict[str, Any]:
     loader = ComposeLoader(path.read_text())
     try:
-        return loader.get_single_data()
+        return cast(dict[str, Any], loader.get_single_data())
     finally:
         loader.dispose()
 
@@ -41,7 +44,10 @@ def load_env(path: Path) -> dict[str, str]:
 
 
 def load_devcontainer() -> dict[str, Any]:
-    return json.loads((ROOT / ".devcontainer/devcontainer.json").read_text())
+    return cast(
+        dict[str, Any],
+        json.loads((ROOT / ".devcontainer/devcontainer.json").read_text()),
+    )
 
 
 def validate_devcontainer(config: dict[str, Any]) -> None:

@@ -7,13 +7,14 @@ ARG AWS_EMULATOR_PACKAGE_ARCH=x86_64
 ARG AWS_EMULATOR_PUBLIC_KEY_FINGERPRINT="98BCF336A3BE53B734E967C52E5BF49BD940F624"
 ARG AWS_EMULATOR_PACKAGE_URL="https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/aws-emulator-${AWS_EMULATOR_VERSION}-1-${AWS_EMULATOR_PACKAGE_ARCH}.rpm"
 ARG AWS_EMULATOR_SIGNATURE_URL="https://downloads.aws.com/aws-emulator/packages/aws-emulator/LTS/aws-emulator-${AWS_EMULATOR_VERSION}-1-${AWS_EMULATOR_PACKAGE_ARCH}.rpm.sig"
-ADD ${AWS_EMULATOR_PACKAGE_URL} /tmp/aws-emulator.rpm
-ADD ${AWS_EMULATOR_SIGNATURE_URL} /tmp/aws-emulator.rpm.sig
-ADD https://downloads.aws.com/keys/gpg/current.asc /tmp/aws-publishing.asc
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 RUN case "${TARGETARCH}:${AWS_EMULATOR_PACKAGE_ARCH}" in \
         amd64:x86_64|arm64:aarch64) ;; \
         *) echo "Arquitetura não suportada: ${TARGETARCH}:${AWS_EMULATOR_PACKAGE_ARCH}" >&2; exit 1 ;; \
     esac \
+    && curl --fail --location --silent --show-error --output /tmp/aws-emulator.rpm "$AWS_EMULATOR_PACKAGE_URL" \
+    && curl --fail --location --silent --show-error --output /tmp/aws-emulator.rpm.sig "$AWS_EMULATOR_SIGNATURE_URL" \
+    && curl --fail --location --silent --show-error --output /tmp/aws-publishing.asc https://downloads.aws.com/keys/gpg/current.asc \
     && dnf swap -y gnupg2-minimal gnupg2 \
     && export GNUPGHOME=/tmp/gnupg \
     && mkdir -m 700 "$GNUPGHOME" \

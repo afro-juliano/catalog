@@ -201,3 +201,27 @@ def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) ->
     assert "run --rm --no-deps aws-cli" in calls
     assert "run --rm --no-deps contract" in calls
     assert "down --volumes --remove-orphans" in calls
+
+
+def test_lint_runs_all_linters_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("lint", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-lint-" in calls
+    assert "python -m ruff check app tests" in calls
+    assert "shellcheck -e SC1091 scripts/catalog" in calls
+    assert "hadolint containers/app/Dockerfile" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_typecheck_runs_mypy_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("typecheck", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-typecheck-" in calls
+    assert "python -m mypy" in calls
+    assert "down --volumes --remove-orphans" in calls

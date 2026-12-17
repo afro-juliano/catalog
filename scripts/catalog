@@ -10,6 +10,7 @@ export PROJECT_ROOT
 . "$PROJECT_ROOT/scripts/lib/cleanup.sh"
 . "$PROJECT_ROOT/scripts/lib/aws.sh"
 . "$PROJECT_ROOT/scripts/lib/test.sh"
+. "$PROJECT_ROOT/scripts/lib/quality.sh"
 
 catalog_usage() {
     cat <<'EOF'
@@ -63,6 +64,8 @@ case "$command" in
             clean) catalog_clean "$@" ;;
             aws-check) catalog_aws_check "$@" ;;
             test) catalog_test "$@" ;;
+            lint) catalog_lint "$@" ;;
+            typecheck) catalog_typecheck "$@" ;;
             *)
                 printf 'Comando ainda não implementado: %s\n' "$command" >&2
                 exit 2
