@@ -1,0 +1,17 @@
+.git
+.env
+.venv
+.mypy_cache
+.pytest_cache
+.ruff_cache
+__pycache__
+*.py[cod]
+*.egg-info
+.coverage
+htmlcov
+playwright-report
+test-results
+node_modules
+infra/**/.terraform
+infra/**/*.tfstate
+infra/**/*.tfstate.*

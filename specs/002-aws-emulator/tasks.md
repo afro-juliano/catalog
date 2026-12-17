@@ -1,0 +1,38 @@
+# Tarefas 002 — AWS Emulator e matriz de cobertura
+
+A pesquisa documental inicial está concluída. Nenhum contrato ou teste em AWS real foi executado.
+
+## 1. Baseline e automação da matriz
+
+- [x] **T001 — Fixar baseline e fontes.** Registrar release `v1.0.1111`, commit do emulador, commit do manifesto e fontes oficiais. **Evidência:** seção 4 de `spec.md`.
+- [x] **T002 — Inventariar operações iniciais.** Confirmar presença no manifesto para STS, S3, ECR, ECS, Logs e Cognito e registrar scores somente como contexto. **Evidência:** seções 6 e 7 de `spec.md`; todos os contratos continuam pendentes.
+- [ ] **T003 — Criar consultor de fidelidade em container.** Automatizar correspondência exata de operações, IDs, testes, steps e resultados por release, sem toolchain no host. **Verificação:** casos de operação presente, ausente, multisserviço, teste com falha e ID sem score.
+- [ ] **T004 — Criar representação estruturada da matriz.** Derivar dados consumíveis pelos testes sem perder vínculo com esta spec. **Verificação:** divergência de operação, baseline ou status falha na validação estrutural.
+- [ ] **T005 — Completar matrizes de infraestrutura.** Antes dos módulos correspondentes, inventariar EC2/VPC, IAM, CloudWatch Metrics/Alarms, Budgets, Resource Groups Tagging API e backend/bootstrap. **Verificação:** nenhuma operação do provider fica fora da matriz.
+
+## 2. Execução isolada
+
+- [ ] **T006 — Implementar preflight.** Validar versão/commit, health HTTPS, CA, SigV4 e `sts:GetCallerIdentity` na conta `000000000000`. **Verificação:** CA-AWS-001/002 e cenário negativo sem desabilitar autenticação.
+- [ ] **T007 — Bloquear AWS real nos testes locais.** Aplicar allowlist de ambiente, endpoint obrigatório, rede interna e remoção de credenciais externas. **Verificação:** tentativa de endpoint externo falha sem tráfego e nenhum segredo aparece nos logs.
+- [ ] **T008 — Garantir estado limpo e teardown.** Criar emulador e volumes novos por execução, com cleanup após sucesso, falha e interrupção. **Verificação:** CA-AWS-011 e inspeção de recursos Docker remanescentes.
+
+## 3. Contratos por integração
+
+- [ ] **T009 — Implementar contratos S3.** Cobrir ciclo de bucket/objetos, URLs pré-assinadas e erros relevantes usando atributos da futura fatia de imagens. **Verificação:** CA-AWS-005/010; nenhuma afirmação de segurança IAM.
+- [ ] **T010 — Implementar contratos ECR.** Cobrir repositório, tags e imagens usados pelo projeto, mantendo Docker push/pull real como validação separada. **Verificação:** CA-AWS-006/010 e ausência de tokens nos logs.
+- [ ] **T011 — Implementar contratos ECS de control plane.** Cobrir cluster, task definitions, services, tags e ordem de teardown. **Verificação:** CA-AWS-007/010; relatório explicita que runtime Fargate não foi validado.
+- [ ] **T012 — Implementar contratos CloudWatch Logs.** Cobrir grupo, retenção, streams, ingestão, leitura, filtros e erros. **Verificação:** CA-AWS-008/010; nenhuma inferência sobre o driver ECS.
+- [ ] **T013 — Implementar contratos Cognito IdP.** Depois da especificação de autenticação, cobrir pool, cliente, domínio, usuários, grupos e erros. **Verificação:** parte local de CA-AWS-009/010, sem marcar callback OIDC como validado.
+- [ ] **T014 — Executar spike OIDC/Cognito real.** Após aprovação explícita, validar discovery, authorize, callback, token e JWKS no endpoint temporário; apresentar trade-off se HTTPS exigir recursos adicionais. **Verificação:** decisão registrada e teardown completo antes da implementação da autenticação.
+
+## 4. Terraform, CI e atualização
+
+- [ ] **T015 — Vincular módulos Terraform à matriz.** Registrar operações e atributos do provider e habilitar apply/destroy local somente para fluxos comprovados. **Verificação:** plano, refresh e destroy emulados com cleanup garantido; limites documentados.
+- [ ] **T016 — Integrar contratos ao CI local.** Usar as imagens e os comandos da spec 001, sem OIDC ou credenciais AWS. **Verificação:** pipeline reproduz preflight, contratos e cleanup; nenhuma chamada real.
+- [ ] **T017 — Criar rotina de upgrade.** Atualizar versão, commit, manifesto, scores e matriz; revisar release notes e repetir contratos. **Verificação:** CA-AWS-013 e risco de segurança de versões antigas registrado.
+- [ ] **T018 — Planejar smoke tests reais e teardown.** Derivar cenários exclusivos de ECR, ECS/Fargate, IAM, S3, Cognito, Logs, rede e remanescentes nas specs correspondentes. **Verificação:** CA-AWS-014 somente após execução aprovada; até lá todos permanecem `R=pendente`.
+
+## 5. Aceite documental desta etapa
+
+- [x] **T019 — Preservar limites e evidências.** Não converter presença no manifesto ou score agregado em aprovação de fluxo, segurança ou runtime. **Evidência:** seções 5, 6, 7, 9 e 10 de `spec.md`.
+- [ ] **T020 — Revisar a matriz antes do walking skeleton AWS.** Confirmar que todas as operações necessárias à infraestrutura inicial foram adicionadas e classificadas. **Verificação:** revisão da spec atualizada e tarefas derivadas dos critérios de aceite; nenhum recurso real criado sem aprovação.

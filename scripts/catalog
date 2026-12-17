@@ -1,0 +1,73 @@
+#!/bin/sh
+set -eu
+
+SCRIPT_DIR=$(CDPATH='' cd -- "${0%/*}" && pwd)
+PROJECT_ROOT=$(CDPATH='' cd -- "$SCRIPT_DIR/.." && pwd)
+export PROJECT_ROOT
+
+. "$PROJECT_ROOT/scripts/lib/common.sh"
+. "$PROJECT_ROOT/scripts/lib/lifecycle.sh"
+. "$PROJECT_ROOT/scripts/lib/cleanup.sh"
+
+catalog_usage() {
+    cat <<'EOF'
+Uso: ./scripts/catalog <comando> [argumentos]
+
+Preparação e ambiente:
+  setup                 Constrói/baixa imagens e prepara o ambiente
+  build                 Constrói as imagens do projeto
+  up                    Inicia o ambiente local
+  down                  Encerra o ambiente preservando volumes nomeados
+  ps                    Lista os serviços do projeto
+  logs [serviço]        Exibe logs do ambiente
+  clean [--yes]         Remove recursos locais identificados do projeto
+
+Testes e qualidade:
+  test <unit|integration|contract|e2e|all>
+  lint
+  typecheck
+  scan
+
+Dados e AWS Emulator:
+  migrate
+  seed
+  aws-check
+
+Infraestrutura local:
+  infra <fmt|validate|test>
+
+Todos os toolchains e testes executam em containers. Nenhum comando acessa a AWS real.
+EOF
+}
+
+command=${1:-help}
+if [ "$#" -gt 0 ]; then
+    shift
+fi
+
+case "$command" in
+    help|-h|--help)
+        catalog_usage
+        ;;
+    setup|build|up|down|ps|logs|clean|test|lint|typecheck|scan|migrate|seed|aws-check|infra)
+        catalog_require_docker
+        case "$command" in
+            setup) catalog_setup "$@" ;;
+            build) catalog_build "$@" ;;
+            up) catalog_up "$@" ;;
+            down) catalog_down "$@" ;;
+            ps) catalog_ps "$@" ;;
+            logs) catalog_logs "$@" ;;
+            clean) catalog_clean "$@" ;;
+            *)
+                printf 'Comando ainda não implementado: %s\n' "$command" >&2
+                exit 2
+                ;;
+        esac
+        ;;
+    *)
+        printf 'Erro: comando desconhecido: %s\n\n' "$command" >&2
+        catalog_usage >&2
+        exit 64
+        ;;
+esac

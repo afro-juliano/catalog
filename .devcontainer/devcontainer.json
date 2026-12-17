@@ -1,0 +1,42 @@
+{
+  "$schema": "https://raw.githubusercontent.com/devcontainers/spec/main/schemas/devContainer.base.schema.json",
+  "name": "catalog-agent-sandbox",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04@sha256:d94c97dd9cacf183d0a6fd12a8e87b526e9e928307674ae9c94139139c0c6eae",
+  "workspaceMount": "source=${localWorkspaceFolder},target=/workspaces/catalog,type=bind,consistency=cached",
+  "workspaceFolder": "/workspaces/catalog",
+  "remoteUser": "vscode",
+  "containerUser": "vscode",
+  "updateRemoteUserUID": false,
+  "userEnvProbe": "none",
+  "containerEnv": {
+    "AWS_ACCESS_KEY_ID": "",
+    "AWS_SECRET_ACCESS_KEY": "",
+    "AWS_SESSION_TOKEN": "",
+    "AWS_SECURITY_TOKEN": "",
+    "AWS_PROFILE": "",
+    "AWS_ROLE_ARN": "",
+    "AWS_ROLE_SESSION_NAME": "",
+    "AWS_WEB_IDENTITY_TOKEN_FILE": "",
+    "AWS_CONTAINER_CREDENTIALS_RELATIVE_URI": "",
+    "AWS_CONTAINER_CREDENTIALS_FULL_URI": "",
+    "AWS_CONTAINER_AUTHORIZATION_TOKEN": "",
+    "AWS_ENDPOINT_URL": "",
+    "AWS_CONFIG_FILE": "/dev/null",
+    "AWS_SHARED_CREDENTIALS_FILE": "/dev/null",
+    "AWS_EC2_METADATA_DISABLED": "true"
+  },
+  "mounts": [],
+  "forwardPorts": [],
+  "privileged": false,
+  "securityOpt": [
+    "no-new-privileges:true"
+  ],
+  "runArgs": [
+    "--cap-drop=ALL",
+    "--pids-limit=512",
+    "--memory=4g"
+  ],
+  "init": true,
+  "overrideCommand": true,
+  "shutdownAction": "stopContainer"
+}

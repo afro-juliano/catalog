@@ -1,0 +1,316 @@
+x-container-defaults: &container-defaults
+  privileged: false
+  init: true
+  cap_drop:
+    - ALL
+  security_opt:
+    - no-new-privileges:true
+  pids_limit: 512
+  mem_limit: 512m
+  networks:
+    - catalog
+
+x-aws-environment: &aws-environment
+  AWS_REGION: us-east-1
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ENDPOINT_URL: https://aws-emulator:9297
+  AWS_EC2_METADATA_DISABLED: "true"
+  AWS_DISABLE_HOST_PREFIX_INJECTION: "true"
+  AWS_CONFIG_FILE: /run/aws/config
+  AWS_SHARED_CREDENTIALS_FILE: /run/aws/credentials
+  AWS_CA_BUNDLE: /run/aws/ca.crt
+
+x-application-environment: &application-environment
+  <<: *aws-environment
+  APP_ENV: local
+  LOG_LEVEL: INFO
+  DATABASE_URL: postgresql+psycopg://catalog:catalog-local@postgres:5432/catalog
+
+services:
+  app:
+    <<: *container-defaults
+    profiles: [dev]
+    build:
+      context: .
+      dockerfile: containers/app/Dockerfile
+      target: development
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE}
+        UV_IMAGE: ${UV_IMAGE}
+    image: catalog-app:development
+    environment: *application-environment
+    volumes:
+      - .:/app
+      - python-venv:/app/.venv
+      - aws-client:/run/aws:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+      aws-emulator:
+        condition: service_started
+      aws-bootstrap:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    command: ["python", "-m", "uvicorn", "catalog.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/live', timeout=2)"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  postgres:
+    <<: *container-defaults
+    profiles: [dev, test]
+    image: ${POSTGRES_IMAGE}
+    user: "999:999"
+    environment:
+      POSTGRES_DB: catalog
+      POSTGRES_USER: catalog
+      POSTGRES_PASSWORD: catalog-local
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U catalog -d catalog"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    restart: unless-stopped
+
+  aws-emulator:
+    <<: *container-defaults
+    profiles: [dev, test, aws-local, infra-local]
+    build:
+      context: containers/aws-emulator
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        AMAZON_LINUX_IMAGE: ${AMAZON_LINUX_IMAGE}
+        AWS_EMULATOR_VERSION: ${AWS_EMULATOR_VERSION}
+        AWS_EMULATOR_COMMIT: ${AWS_EMULATOR_COMMIT}
+        AWS_EMULATOR_PACKAGE_ARCH: ${AWS_EMULATOR_PACKAGE_ARCH:-x86_64}
+        AWS_EMULATOR_PUBLIC_KEY_FINGERPRINT: ${AWS_EMULATOR_PUBLIC_KEY_FINGERPRINT}
+    image: catalog-aws-emulator:1.0.1111
+    volumes:
+      - aws-emulator-state:/home/emulator/.aws/emulator
+      - aws-client:/run/aws
+    mem_limit: 2g
+    memswap_limit: 2g
+    ports:
+      - "127.0.0.1:9297:9297"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c 'exec 3<>/dev/tcp/127.0.0.1/9297'"]
+      interval: 3s
+      timeout: 3s
+      retries: 30
+      start_period: 10s
+    restart: unless-stopped
+
+  aws-bootstrap:
+    <<: *container-defaults
+    profiles: [dev, test, aws-local, infra-local]
+    image: ${AWS_CLI_IMAGE}
+    user: "10001:10001"
+    volumes:
+      - aws-emulator-state:/home/emulator/.aws/emulator:ro
+      - aws-client:/run/aws
+    depends_on:
+      aws-emulator:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        attempt=0
+        until [ -s /home/emulator/.aws/emulator/9297/ca.pem ] && \
+              [ -s /home/emulator/.aws/emulator/9297/config ] && \
+              [ -s /home/emulator/.aws/emulator/9297/emulator_credentials ]; do
+          attempt=$((attempt + 1))
+          [ "$$attempt" -lt 60 ] || exit 1
+          sleep 1
+        done
+        cp /home/emulator/.aws/emulator/9297/ca.pem /run/aws/ca.crt
+        cp /home/emulator/.aws/emulator/9297/config /run/aws/config
+        cp /home/emulator/.aws/emulator/9297/emulator_credentials /run/aws/credentials
+        chmod 400 /run/aws/ca.crt /run/aws/config /run/aws/credentials
+    restart: "no"
+
+  aws-cli:
+    <<: *container-defaults
+    profiles: [test, aws-local]
+    image: ${AWS_CLI_IMAGE}
+    user: "10001:10001"
+    environment: *aws-environment
+    volumes:
+      - aws-client:/run/aws:ro
+    depends_on:
+      aws-bootstrap:
+        condition: service_completed_successfully
+    working_dir: /workspace
+    command: ["sts", "get-caller-identity"]
+    mem_limit: 256m
+
+  terraform:
+    <<: *container-defaults
+    profiles: [test, infra-local]
+    image: ${TERRAFORM_IMAGE}
+    environment: *aws-environment
+    volumes:
+      - .:/workspace
+      - aws-client:/run/aws:ro
+    depends_on:
+      aws-bootstrap:
+        condition: service_completed_successfully
+    working_dir: /workspace
+    entrypoint: ["terraform"]
+    command: ["version"]
+
+  unit:
+    <<: *container-defaults
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: containers/app/Dockerfile
+      target: development
+      args:
+        PYTHON_IMAGE: ${PYTHON_IMAGE}
+        UV_IMAGE: ${UV_IMAGE}
+    image: catalog-app:development
+    working_dir: /app
+    command: ["python", "-m", "pytest", "tests/unit"]
+
+  integration:
+    <<: *container-defaults
+    profiles: [test]
+    image: catalog-app:development
+    pull_policy: never
+    environment: *application-environment
+    working_dir: /app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["python", "-m", "pytest", "tests/integration"]
+
+  contract:
+    <<: *container-defaults
+    profiles: [test]
+    image: catalog-app:development
+    pull_policy: never
+    environment: *application-environment
+    volumes:
+      - aws-client:/run/aws:ro
+    working_dir: /app
+    depends_on:
+      aws-bootstrap:
+        condition: service_completed_successfully
+      aws-emulator:
+        condition: service_healthy
+    command: ["python", "-m", "pytest", "tests/contract"]
+
+  playwright:
+    <<: *container-defaults
+    profiles: [test]
+    build:
+      context: .
+      dockerfile: containers/playwright/Dockerfile
+      args:
+        PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE}
+        UV_IMAGE: ${UV_IMAGE}
+    image: catalog-playwright:development
+    working_dir: /workspace
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 2g
+    command: ["python", "-m", "pytest", "tests/e2e"]
+
+  prometheus:
+    <<: *container-defaults
+    profiles: [dev, observability]
+    image: ${PROMETHEUS_IMAGE}
+    volumes:
+      - ./containers/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    ports:
+      - "127.0.0.1:9090:9090"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:9090/-/healthy || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  grafana:
+    <<: *container-defaults
+    profiles: [dev, observability]
+    image: ${GRAFANA_IMAGE}
+    environment:
+      GF_SECURITY_ADMIN_USER: admin
+      GF_SECURITY_ADMIN_PASSWORD: catalog-local
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - ./containers/grafana/provisioning:/etc/grafana/provisioning:ro
+      - grafana-data:/var/lib/grafana
+    ports:
+      - "127.0.0.1:3000:3000"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:3000/api/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  trivy:
+    <<: *container-defaults
+    profiles: [test]
+    image: ${TRIVY_IMAGE}
+    volumes:
+      - .:/workspace:ro
+    working_dir: /workspace
+    entrypoint: ["trivy"]
+    command: ["--version"]
+    mem_limit: 1g
+
+  checkov:
+    <<: *container-defaults
+    profiles: [test]
+    image: ${CHECKOV_IMAGE}
+    volumes:
+      - .:/workspace:ro
+    working_dir: /workspace
+    entrypoint: ["checkov"]
+    command: ["--version"]
+    mem_limit: 1g
+
+  shellcheck:
+    <<: *container-defaults
+    profiles: [test]
+    image: ${SHELLCHECK_IMAGE}
+    volumes:
+      - .:/workspace:ro
+    working_dir: /workspace
+    command: ["--version"]
+
+  hadolint:
+    <<: *container-defaults
+    profiles: [test]
+    image: ${HADOLINT_IMAGE}
+    volumes:
+      - .:/workspace:ro
+    working_dir: /workspace
+    entrypoint: ["/bin/hadolint"]
+    command: ["--version"]
+
+networks:
+  catalog:
+    name: ${COMPOSE_PROJECT_NAME:-catalog}-local
+    driver: bridge
+
+volumes:
+  postgres-data:
+  python-venv:
+  aws-emulator-state:
+  aws-client:
+  prometheus-data:
+  grafana-data:

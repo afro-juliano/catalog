@@ -1,0 +1,24 @@
+services:
+  app:
+    profiles: [dev, test]
+    volumes: !reset
+      - aws-client:/run/aws:ro
+  postgres:
+    volumes: !reset []
+    restart: "no"
+  aws-emulator:
+    ports: !reset []
+    restart: "no"
+  prometheus:
+    volumes: !reset []
+    ports: !reset []
+    restart: "no"
+  grafana:
+    volumes: !reset []
+    ports: !reset []
+    restart: "no"
+
+networks:
+  catalog:
+    name: ${COMPOSE_PROJECT_NAME:?COMPOSE_PROJECT_NAME is required for tests}-test
+    internal: true
