@@ -19,7 +19,7 @@ catalog_aws_check() {
     if [ "$bootstrap_status" != "0" ]; then
         catalog_die "Bootstrap das credenciais temporárias falhou."
     fi
-    version_output=$(catalog_aws_compose exec --no-tty aws-emulator aws-emulator -v)
+    version_output=$(catalog_aws_compose exec -T aws-emulator aws-emulator -v)
     case "$version_output" in
         *"$AWS_EMULATOR_VERSION"*"$AWS_EMULATOR_COMMIT"*) ;;
         *) catalog_die "Versão ou commit do AWS Emulator divergente." ;;

@@ -227,7 +227,7 @@ def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) ->
         'case "$*" in\n'
         '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
         '  "wait "*) printf "0\\n" ;;\n'
-        '  *"exec --no-tty aws-emulator aws-emulator -v"*) '
+        '  *"exec -T aws-emulator aws-emulator -v"*) '
         'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
         "esac\nexit 0",
     )
@@ -283,7 +283,7 @@ def test_all_runs_all_levels_in_order_and_stops_on_first_failure(tmp_path: Path)
         'case "$*" in\n'
         '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
         '  "wait "*) printf "0\\n" ;;\n'
-        '  *"exec --no-tty aws-emulator aws-emulator -v"*) '
+        '  *"exec -T aws-emulator aws-emulator -v"*) '
         'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
         "esac\nexit 0",
     )
@@ -381,6 +381,7 @@ def test_scan_covers_dependencies_code_iac_and_images(tmp_path: Path) -> None:
         assert f"rm -rf -- /scan/{archive}" in calls
     assert ".tar" not in calls
     assert "--cap-add DAC_OVERRIDE" in calls
+    assert "--exclude='dev/*'" in calls
     assert "--scanners vuln,secret,misconfig" in calls
     assert "--severity HIGH,CRITICAL" in calls
     assert "--ignore-unfixed" in calls

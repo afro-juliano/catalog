@@ -11,7 +11,7 @@ catalog_scan_export_rootfs() {
         --pids-limit 512 --memory 1g \
         -v "${COMPOSE_PROJECT_NAME}_scan-artifacts:/scan" \
         --entrypoint /bin/sh catalog-app:development \
-        -c "mkdir -p /scan/$archive && tar --no-same-owner --no-same-permissions --delay-directory-restore -xf - -C /scan/$archive" || status=$?
+        -c "mkdir -p /scan/$archive && tar --exclude='dev/*' --no-same-owner --no-same-permissions --delay-directory-restore -xf - -C /scan/$archive" || status=$?
     docker rm --force "$container_id" >/dev/null
     return "$status"
 }
