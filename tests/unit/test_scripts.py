@@ -84,9 +84,25 @@ def test_catalog_diagnoses_missing_compose(tmp_path: Path) -> None:
 
 def test_catalog_reports_pending_command_after_preflight(tmp_path: Path) -> None:
     install_docker_stub(tmp_path, "exit 0")
-    result = run_catalog("migrate", path=tmp_path)
+    result = run_catalog("infra", "test", path=tmp_path)
     assert result.returncode == 2
-    assert "ainda não implementado: migrate" in result.stderr
+    assert "ainda não implementado" in result.stderr
+
+
+def test_migrate_and_seed_delegate_to_app_container_without_destructive_flags(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    migrate_result = run_catalog("migrate", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    seed_result = run_catalog("seed", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert migrate_result.returncode == 0, migrate_result.stderr
+    assert seed_result.returncode == 0, seed_result.stderr
+    calls = log.read_text()
+    assert "up --detach --wait postgres" in calls
+    assert "run --rm --no-deps app alembic upgrade head" in calls
+    assert "run --rm --no-deps app python -m catalog.db.seed" in calls
+    assert "down --volumes" not in calls
 
 
 def test_lifecycle_commands_and_down_preserves_volumes(tmp_path: Path) -> None:
@@ -182,6 +198,7 @@ def test_integration_waits_for_clean_postgres_and_cleans_up(tmp_path: Path) -> N
     assert "catalog-test-integration-" in calls
     assert "build app" in calls
     assert "up --detach --wait postgres" in calls
+    assert "run --rm --no-deps app alembic upgrade head" in calls
     assert "run --rm --no-deps integration" in calls
     assert "down --volumes --remove-orphans" in calls
 
@@ -208,7 +225,7 @@ def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) ->
         tmp_path,
         'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
         'case "$*" in\n'
-        '  *"ps --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
+        '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
         '  "wait "*) printf "0\\n" ;;\n'
         '  *"exec --no-tty aws-emulator aws-emulator -v"*) '
         'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
@@ -222,9 +239,78 @@ def test_contract_runs_preflight_and_contracts_then_cleans_up(tmp_path: Path) ->
     assert "catalog-test-contract-" in calls
     assert "build app aws-emulator" in calls
     assert "up --detach aws-emulator aws-bootstrap" in calls
+    assert "ps --all --quiet aws-bootstrap" in calls
     assert "run --rm --no-deps aws-cli" in calls
     assert "run --rm --no-deps contract" in calls
     assert "down --volumes --remove-orphans" in calls
+
+
+def test_e2e_migrates_seeds_waits_for_app_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("test", "e2e", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-e2e-" in calls
+    assert "build app playwright" in calls
+    assert "up --detach --wait postgres" in calls
+    assert "run --rm --no-deps app alembic upgrade head" in calls
+    assert "run --rm --no-deps app python -m catalog.db.seed" in calls
+    assert "up --detach --wait --no-deps app" in calls
+    assert "run --rm --no-deps playwright" in calls
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_e2e_preserves_failure_and_cleans_up(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"run --rm --no-deps playwright"*) exit 13 ;; esac\n'
+        "exit 0",
+    )
+    result = run_catalog("test", "e2e", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 13
+    assert "down --volumes --remove-orphans" in log.read_text()
+
+
+def test_all_runs_all_levels_in_order_and_stops_on_first_failure(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in\n'
+        '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
+        '  "wait "*) printf "0\\n" ;;\n'
+        '  *"exec --no-tty aws-emulator aws-emulator -v"*) '
+        'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
+        "esac\nexit 0",
+    )
+    ok_result = run_catalog("test", "all", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert ok_result.returncode == 0, ok_result.stderr
+    calls = log.read_text()
+    unit_idx = calls.index("run --rm --no-deps unit")
+    integration_idx = calls.index("run --rm --no-deps integration")
+    contract_idx = calls.index("run --rm --no-deps contract")
+    e2e_idx = calls.index("run --rm --no-deps playwright")
+    assert unit_idx < integration_idx < contract_idx < e2e_idx
+
+    fail_log = tmp_path / "fail.log"
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in *"run --rm --no-deps integration"*) exit 11 ;; esac\n'
+        "exit 0",
+    )
+    fail_result = run_catalog(
+        "test", "all", path=tmp_path, extra_env={"DOCKER_LOG": str(fail_log)}
+    )
+    assert fail_result.returncode == 11
+    fail_calls = fail_log.read_text()
+    assert "run --rm --no-deps integration" in fail_calls
+    assert "run --rm --no-deps contract" not in fail_calls
+    assert "down --volumes --remove-orphans" in fail_calls
 
 
 def test_lint_runs_all_linters_and_cleans_up(tmp_path: Path) -> None:
@@ -335,3 +421,29 @@ def test_scan_preserves_image_failure_and_removes_rootfs(tmp_path: Path) -> None
     assert "rm -rf -- /scan/app-development" in calls
     assert "rootfs /scan/app-runtime" not in calls
     assert "down --volumes --remove-orphans" in calls
+
+
+def test_scan_stages_builds_and_removes_scanned_images_only_in_ci(tmp_path: Path) -> None:
+    local_log = tmp_path / "local.log"
+    ci_log = tmp_path / "ci.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+
+    local_result = run_catalog(
+        "scan", path=tmp_path, extra_env={"DOCKER_LOG": str(local_log), "CI": "false"}
+    )
+    assert local_result.returncode == 0, local_result.stderr
+    assert "image rm " not in local_log.read_text()
+
+    ci_result = run_catalog(
+        "scan", path=tmp_path, extra_env={"DOCKER_LOG": str(ci_log), "CI": "true"}
+    )
+    assert ci_result.returncode == 0, ci_result.stderr
+    ci_calls = ci_log.read_text()
+    assert "image rm catalog-app:runtime" in ci_calls
+    assert "image rm catalog-aws-emulator:1.0.1111" in ci_calls
+    assert "image rm catalog-playwright:development" in ci_calls
+    assert ci_calls.index("image rm catalog-aws-emulator:1.0.1111") < ci_calls.index(
+        "build playwright"
+    )
+    assert "prune" not in ci_calls

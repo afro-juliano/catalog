@@ -9,6 +9,7 @@ export PROJECT_ROOT
 . "$PROJECT_ROOT/scripts/lib/lifecycle.sh"
 . "$PROJECT_ROOT/scripts/lib/cleanup.sh"
 . "$PROJECT_ROOT/scripts/lib/aws.sh"
+. "$PROJECT_ROOT/scripts/lib/data.sh"
 . "$PROJECT_ROOT/scripts/lib/test.sh"
 . "$PROJECT_ROOT/scripts/lib/quality.sh"
 . "$PROJECT_ROOT/scripts/lib/infra.sh"
@@ -65,6 +66,8 @@ case "$command" in
             logs) catalog_logs "$@" ;;
             clean) catalog_clean "$@" ;;
             aws-check) catalog_aws_check "$@" ;;
+            migrate) catalog_migrate "$@" ;;
+            seed) catalog_seed "$@" ;;
             test) catalog_test "$@" ;;
             lint) catalog_lint "$@" ;;
             typecheck) catalog_typecheck "$@" ;;

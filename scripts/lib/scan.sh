@@ -45,10 +45,28 @@ catalog_scan_image() {
     return "$status"
 }
 
+catalog_scan_build_app_images() {
+    catalog_compose --profile dev build app
+    docker build \
+        --target runtime \
+        --tag catalog-app:runtime \
+        --build-arg "PYTHON_IMAGE=$PYTHON_IMAGE" \
+        --build-arg "UV_IMAGE=$UV_IMAGE" \
+        --file "$PROJECT_ROOT/containers/app/Dockerfile" \
+        "$PROJECT_ROOT"
+}
+
+catalog_scan_maybe_remove_image() {
+    image=$1
+    if [ "${CI:-false}" = "true" ] && docker image inspect "$image" >/dev/null 2>&1; then
+        docker image rm "$image" >/dev/null
+    fi
+}
+
 catalog_scan() {
     catalog_test_init scan
     catalog_load_versions
-    catalog_build
+    catalog_scan_build_app_images
     catalog_compose_test --profile test run --rm --no-deps trivy --version
     docker run --rm --network none \
         --cap-drop ALL --security-opt no-new-privileges \
@@ -66,10 +84,15 @@ catalog_scan() {
     catalog_scan_image app-development
     catalog_scan_export_rootfs catalog-app:runtime app-runtime
     catalog_scan_image app-runtime
+    catalog_scan_maybe_remove_image catalog-app:runtime
+    catalog_compose --profile dev build aws-emulator
     catalog_scan_export_rootfs catalog-aws-emulator:1.0.1111 aws-emulator
     catalog_scan_image aws-emulator
+    catalog_scan_maybe_remove_image catalog-aws-emulator:1.0.1111
+    catalog_compose --profile dev --profile test build playwright
     catalog_scan_export_rootfs catalog-playwright:development playwright
     catalog_scan_image playwright
+    catalog_scan_maybe_remove_image catalog-playwright:development
     catalog_compose_test --profile test run --rm --no-deps checkov \
         --directory /workspace/infra --framework terraform \
         --skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact

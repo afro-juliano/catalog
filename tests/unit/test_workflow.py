@@ -22,6 +22,7 @@ def test_ci_reuses_canonical_commands_with_minimal_permissions() -> None:
         "unit": {"./scripts/catalog test unit"},
         "integration": {"./scripts/catalog test integration"},
         "contract": {"./scripts/catalog test contract"},
+        "e2e": {"./scripts/catalog test e2e"},
         "quality": {
             "./scripts/catalog lint",
             "./scripts/catalog typecheck",

@@ -11,7 +11,7 @@ catalog_aws_compose() {
 catalog_aws_check() {
     catalog_load_versions
     catalog_aws_compose up --detach aws-emulator aws-bootstrap
-    bootstrap_id=$(catalog_aws_compose ps --quiet aws-bootstrap)
+    bootstrap_id=$(catalog_aws_compose ps --all --quiet aws-bootstrap)
     if [ -z "$bootstrap_id" ]; then
         catalog_die "Container do bootstrap AWS não foi criado."
     fi

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="panel" aria-labelledby="catalog-summary-title">
+  <h2 id="catalog-summary-title">Ambiente operacional</h2>
+  <p class="lead">Aplicação inicializada e conectada ao PostgreSQL.</p>
+  <dl class="metrics-grid">
+    <div class="metric-card">
+      <dt>Categorias</dt>
+      <dd data-testid="categories-count">{{ categories_count }}</dd>
+    </div>
+    <div class="metric-card">
+      <dt>Produtos</dt>
+      <dd data-testid="products-count">{{ products_count }}</dd>
+    </div>
+    <div class="metric-card">
+      <dt>Ambiente</dt>
+      <dd data-testid="app-environment">{{ environment }}</dd>
+    </div>
+    <div class="metric-card">
+      <dt>Versão</dt>
+      <dd data-testid="app-version">{{ version }}</dd>
+    </div>
+  </dl>
+  <nav class="links" aria-label="Verificações técnicas">
+    <a href="/health/live">Liveness</a>
+    <a href="/health/ready">Readiness</a>
+    <a href="/api/v1/status">API Status</a>
+    <a href="/metrics">Métricas</a>
+    <a href="/docs">OpenAPI</a>
+  </nav>
+</section>
+{% endblock %}

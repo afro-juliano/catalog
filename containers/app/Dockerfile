@@ -23,12 +23,14 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 RUN python -c 'import json; from pathlib import Path; path = Path("/app/.venv/lib/python3.12/site-packages/pip/_vendor/bom.cdx.json"); data = json.loads(path.read_text()); data["components"] = [component for component in data["components"] if not (component.get("name") == "setuptools" and component.get("version") == "70.3.0")]; path.write_text(json.dumps(data))'
 COPY . .
 ENV VIRTUAL_ENV=/app/.venv \
-    PATH="/app/.venv/bin:$PATH"
+    PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH=/app/app
 CMD ["python", "-m", "pytest"]
 
 FROM ${PYTHON_IMAGE} AS runtime
 ENV VIRTUAL_ENV=/app/.venv \
     PATH="/app/.venv/bin:$PATH" \
+    PYTHONPATH=/app/app \
     PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1
 WORKDIR /app
@@ -39,6 +41,7 @@ RUN apt-get update \
     && groupadd --system --gid 10001 catalog \
     && useradd --system --uid 10001 --gid catalog --no-create-home --home-dir /nonexistent catalog
 COPY --from=dependencies --chown=10001:10001 /app/.venv /app/.venv
+COPY --chown=10001:10001 alembic.ini ./alembic.ini
 COPY --chown=10001:10001 app ./app
 USER 10001:10001
 EXPOSE 8000

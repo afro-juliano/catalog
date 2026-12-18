@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Este diretório é a raiz do projeto **Catálogo de produtos**. O repositório ainda está na fase de estruturação: a aplicação e os comandos operacionais não foram implementados.
+Este diretório é a raiz do projeto **Catálogo de produtos**. A fundação de containers e o walking skeleton local estão implementados e verificados; o catálogo público, a administração, os módulos Terraform e o ambiente AWS real seguem nas próximas fases.
 
 Antes de qualquer tarefa, leia `docs/plano-mestre.md`. Ele registra as decisões aprovadas de produto, arquitetura, SDD, testes, containers, AWS Emulator, CI/CD, observabilidade, custos e teardown.
 
@@ -189,13 +189,17 @@ O wrapper `./scripts/catalog` valida Docker Engine e Compose v2 e executa todo t
 ```sh
 ./scripts/catalog setup
 ./scripts/catalog build
-./scripts/catalog up postgres
+./scripts/catalog up
 ./scripts/catalog down
 ./scripts/catalog ps
-./scripts/catalog logs postgres
+./scripts/catalog logs [serviço]
+./scripts/catalog migrate
+./scripts/catalog seed
 ./scripts/catalog test unit
 ./scripts/catalog test integration
 ./scripts/catalog test contract
+./scripts/catalog test e2e
+./scripts/catalog test all
 ./scripts/catalog lint
 ./scripts/catalog typecheck
 ./scripts/catalog infra fmt
@@ -205,9 +209,9 @@ O wrapper `./scripts/catalog` valida Docker Engine e Compose v2 e executa todo t
 ./scripts/catalog clean --yes
 ```
 
-O `up` completo, `test e2e`, `test all`, `migrate`, `seed` e `infra test` ainda dependem das fatias correspondentes e informam explicitamente quando não estão disponíveis. T018, T019 e T021 aguardam o walking skeleton; T023 aguarda módulos Terraform e operações classificadas na matriz. Os testes de integração atuais cobrem somente a fundação do PostgreSQL, não migrations de domínio. Os contratos atuais cobrem STS positivo e negativo; não comprovam operações ECS, IAM ou S3 ainda não implementadas.
+`./scripts/catalog infra test` continua pendente (`T023`) até existirem módulos Terraform e operações classificadas na matriz de `specs/002-aws-emulator/`. Os testes de integração cobrem banco limpo, migrations Alembic (`0001_initial_catalog_schema`), seed idempotente, restrições de schema e endpoints HTTP contra PostgreSQL 17.12. Os testes E2E executam Playwright/Chromium em container na rede interna contra o alias `catalog-web:8000`. Os contratos atuais cobrem STS positivo e negativo; não comprovam operações ECS, IAM ou S3 ainda não implementadas.
 
-O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; uma execução no GitHub Actions não deve ser presumida sem evidência do serviço.
+O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `e2e`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; uma execução no GitHub Actions não deve ser presumida sem evidência do serviço.
 
 Durante a criação da base de containers, atualize esta seção com os comandos reais para:
 
@@ -238,4 +242,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Criar a especificação e implementar o walking skeleton local, depois retomar T018, T019 e T021 da fatia `specs/001-base-containers/`. T023 continua aguardando módulos e operações classificadas na matriz de `specs/002-aws-emulator/`. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas duas especificações, sem desabilitar TLS ou SigV4.
+Confirmar no GitHub Actions a correção dos jobs `contract` e `scan` (T028 de `specs/001-base-containers/tasks.md`) e o novo job `e2e` após push autorizado pelo usuário. Em seguida, iniciar a Fase 4 (infraestrutura Terraform inicial, completando as matrizes pendentes de `specs/002-aws-emulator/` e habilitando `T023` apenas para fluxos suportados) ou a Fase 6 (catálogo público). Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas specs 001 e 002, sem desabilitar TLS ou SigV4.

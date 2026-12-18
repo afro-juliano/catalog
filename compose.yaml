@@ -40,6 +40,10 @@ services:
   app:
     <<: *container-defaults
     profiles: [dev]
+    networks:
+      catalog:
+        aliases:
+          - catalog-web
     build:
       context: .
       dockerfile: containers/app/Dockerfile
@@ -238,12 +242,17 @@ services:
         PLAYWRIGHT_IMAGE: ${PLAYWRIGHT_IMAGE}
         UV_IMAGE: ${UV_IMAGE}
     image: catalog-playwright:development
+    environment:
+      CATALOG_BASE_URL: http://catalog-web:8000
+    volumes:
+      - .:/workspace:ro
     working_dir: /workspace
     depends_on:
       app:
         condition: service_healthy
     mem_limit: 2g
-    command: ["python", "-m", "pytest", "tests/e2e"]
+    shm_size: 256m
+    command: ["python", "-m", "pytest", "-p", "no:cacheprovider", "tests/e2e"]
 
   prometheus:
     <<: *container-defaults

@@ -31,6 +31,7 @@ catalog_test_integration() {
     catalog_test_init integration
     catalog_compose_test --profile dev --profile test build app
     catalog_compose_test --profile test up --detach --wait postgres
+    catalog_compose_test --profile dev --profile test run --rm --no-deps app alembic upgrade head
     catalog_compose_test --profile test run --rm --no-deps integration
 }
 
@@ -40,6 +41,22 @@ catalog_test_contract() {
     catalog_compose_test --profile dev --profile test build app aws-emulator
     catalog_aws_check
     catalog_compose_test --profile test run --rm --no-deps contract
+}
+
+catalog_test_e2e() {
+    catalog_test_init e2e
+    catalog_compose_test --profile dev --profile test build app playwright
+    catalog_compose_test --profile test up --detach --wait postgres
+    catalog_compose_test --profile dev --profile test run --rm --no-deps app alembic upgrade head
+    catalog_compose_test --profile dev --profile test run --rm --no-deps app python -m catalog.db.seed
+    catalog_compose_test --profile test up --detach --wait --no-deps app
+    catalog_compose_test --profile test run --rm --no-deps playwright
+}
+
+catalog_test_all() {
+    for level in unit integration contract e2e; do
+        "$PROJECT_ROOT/scripts/catalog" test "$level" || return "$?"
+    done
 }
 
 catalog_test() {
@@ -54,9 +71,8 @@ catalog_test() {
         unit) catalog_test_unit ;;
         integration) catalog_test_integration ;;
         contract) catalog_test_contract ;;
-        e2e|all)
-            catalog_die "Nível de teste ainda não implementado: $level" 2
-            ;;
+        e2e) catalog_test_e2e ;;
+        all) catalog_test_all ;;
         *)
             catalog_die "Uso: ./scripts/catalog test <unit|integration|contract|e2e|all>" 64
             ;;

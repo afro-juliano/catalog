@@ -3,6 +3,9 @@ services:
     profiles: [dev, test]
     volumes: !reset
       - aws-client:/run/aws:ro
+    ports: !reset []
+    command: ["python", "-m", "uvicorn", "catalog.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    restart: "no"
   postgres:
     volumes: !reset []
     restart: "no"
