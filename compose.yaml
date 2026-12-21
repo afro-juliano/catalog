@@ -162,6 +162,7 @@ services:
     volumes:
       - aws-client:/run/aws:ro
       - ./scripts/lib/aws-preflight.sh:/usr/local/bin/aws-preflight:ro
+      - ./scripts/lib/infra-verify-absent.sh:/usr/local/bin/infra-verify-absent:ro
     depends_on:
       aws-emulator:
         condition: service_healthy
@@ -174,7 +175,12 @@ services:
   terraform:
     <<: *container-defaults
     profiles: [test, infra-local]
-    image: ${TERRAFORM_IMAGE}
+    build:
+      context: .
+      dockerfile: containers/terraform/Dockerfile
+      args:
+        TERRAFORM_IMAGE: ${TERRAFORM_IMAGE}
+    image: catalog-terraform:development
     environment: *aws-environment
     volumes:
       - .:/workspace
@@ -185,6 +191,28 @@ services:
     working_dir: /workspace
     entrypoint: ["terraform"]
     command: ["version"]
+
+  terraform-test:
+    <<: *preflight-container-defaults
+    profiles: [test, infra-local]
+    image: catalog-terraform:development
+    pull_policy: never
+    user: "10001:10001"
+    environment:
+      <<: *aws-environment
+      AWS_ENDPOINT_URL: https://127.0.0.1:9297
+    network_mode: service:aws-emulator
+    volumes:
+      - .:/workspace:ro
+      - aws-client:/run/aws:ro
+      - ./scripts/lib/infra-test.sh:/usr/local/bin/infra-test:ro
+    depends_on:
+      aws-emulator:
+        condition: service_healthy
+      aws-bootstrap:
+        condition: service_completed_successfully
+    working_dir: /workspace
+    entrypoint: ["/bin/sh", "/usr/local/bin/infra-test"]
 
   unit:
     <<: *container-defaults

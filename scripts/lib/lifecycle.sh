@@ -23,6 +23,7 @@ catalog_build() {
     catalog_load_versions
     catalog_compose --profile dev build app aws-emulator
     catalog_compose --profile dev --profile test build playwright
+    catalog_compose --profile infra-local build terraform
     docker build \
         --target runtime \
         --tag catalog-app:runtime \

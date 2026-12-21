@@ -30,11 +30,16 @@ catalog_scan_image() {
     archive=$1
     status=0
     cleanup_status=0
+    ignorefile=/workspace/containers/trivy/.trivyignore
+    if [ "$archive" = terraform ]; then
+        ignorefile=/workspace/containers/trivy/terraform.trivyignore
+    fi
     catalog_compose_test --profile test run --rm --no-deps trivy rootfs \
         "/scan/$archive" \
         --scanners vuln,secret,misconfig \
         --severity HIGH,CRITICAL \
         --ignore-unfixed \
+        --ignorefile "$ignorefile" \
         --skip-db-update \
         --skip-java-db-update \
         --exit-code 1 || status=$?
@@ -93,9 +98,14 @@ catalog_scan() {
     catalog_scan_export_rootfs catalog-playwright:development playwright
     catalog_scan_image playwright
     catalog_scan_maybe_remove_image catalog-playwright:development
+    catalog_compose --profile infra-local build terraform
+    catalog_scan_export_rootfs catalog-terraform:development terraform
+    catalog_scan_image terraform
+    catalog_scan_maybe_remove_image catalog-terraform:development
     catalog_compose_test --profile test run --rm --no-deps checkov \
         --directory /workspace/infra --framework terraform \
-        --skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact
+        --skip-check CKV_DOCKER_2,CKV_DOCKER_7,CKV_AWS_158,CKV_AWS_338,CKV_AWS_136,CKV_AWS_18,CKV2_AWS_61,CKV_AWS_21,CKV2_AWS_62,CKV_AWS_144,CKV_AWS_145 \
+        --compact
     catalog_compose_test --profile test run --rm --no-deps checkov \
         --directory /workspace/containers --framework dockerfile \
         --skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact

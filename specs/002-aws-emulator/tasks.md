@@ -1,13 +1,13 @@
 # Tarefas 002 — AWS Emulator e matriz de cobertura
 
-A pesquisa documental inicial e o contrato local de STS estão concluídos. Nenhum teste em AWS real foi executado; os demais contratos continuam pendentes.
+A pesquisa documental inicial, o contrato local de STS e o ciclo Terraform dos recursos S3, ECR e CloudWatch Logs da spec 004 estão concluídos. Nenhum teste em AWS real foi executado; os contratos desses serviços pela aplicação e os demais contratos continuam pendentes.
 
 ## 1. Baseline e automação da matriz
 
 - [x] **T001 — Fixar baseline e fontes.** Registrar release `v1.0.1111`, commit do emulador, commit do manifesto e fontes oficiais. **Evidência:** seção 4 de `spec.md`.
 - [x] **T002 — Inventariar operações iniciais.** Confirmar presença no manifesto para STS, S3, ECR, ECS, Logs e Cognito e registrar scores somente como contexto. **Evidência:** seções 6 e 7 de `spec.md`; todos os contratos continuam pendentes.
 - [ ] **T003 — Criar consultor de fidelidade em container.** Automatizar correspondência exata de operações, IDs, testes, steps e resultados por release, sem toolchain no host. **Verificação:** casos de operação presente, ausente, multisserviço, teste com falha e ID sem score.
-- [ ] **T004 — Criar representação estruturada da matriz.** Derivar dados consumíveis pelos testes sem perder vínculo com esta spec. **Verificação:** divergência de operação, baseline ou status falha na validação estrutural.
+- [x] **T004 — Criar representação estruturada da matriz.** Derivar dados consumíveis pelos testes sem perder vínculo com esta spec. **Evidência:** `tests/contract/aws_emulator_matrix.json` registra baseline, módulos, operações, propósito, evidências publicadas e estados local/real separados para STS e para os recursos S3, ECR e Logs da spec 004. Testes estruturais rejeitam baseline divergente, resultado local inválido, finalidade ausente e módulo fora da allowlist.
 - [ ] **T005 — Completar matrizes de infraestrutura.** Antes dos módulos correspondentes, inventariar EC2/VPC, IAM, CloudWatch Metrics/Alarms, Budgets, Resource Groups Tagging API e backend/bootstrap. **Verificação:** nenhuma operação do provider fica fora da matriz.
 
 ## 2. Execução isolada
@@ -27,7 +27,7 @@ A pesquisa documental inicial e o contrato local de STS estão concluídos. Nenh
 
 ## 4. Terraform, CI e atualização
 
-- [ ] **T015 — Vincular módulos Terraform à matriz.** Registrar operações e atributos do provider e habilitar apply/destroy local somente para fluxos comprovados. **Verificação:** plano, refresh e destroy emulados com cleanup garantido; limites documentados.
+- [x] **T015 — Vincular módulos Terraform à matriz.** Registrar operações e atributos do provider e habilitar apply/destroy local somente para fluxos comprovados. **Evidência:** a spec 004 e `tests/contract/aws_emulator_matrix.json` classificam as operações dos módulos `image_bucket`, `app_repository` e `app_log_group`. Em 2026-12-21, `infra test` concluiu STS na conta `000000000000`, apply de sete recursos, refresh/plan com `No changes`, destroy dos sete recursos e consultas sem remanescentes em S3, ECR e Logs. O runner rejeita endpoints externos, mantém estado fora do checkout e executa destroy em trap. Push/pull ECR, objetos S3, ingestão de logs, IAM e ECS continuam fora dessa evidência; todos os estados reais permanecem `pendente`.
 - [ ] **T016 — Integrar contratos ao CI local.** Usar as imagens e os comandos da spec 001, sem OIDC ou credenciais AWS. **Verificação:** pipeline reproduz preflight, contratos e cleanup; nenhuma chamada real.
 - [ ] **T017 — Criar rotina de upgrade.** Atualizar versão, commit, manifesto, scores e matriz; revisar release notes e repetir contratos. **Verificação:** CA-AWS-013 e risco de segurança de versões antigas registrado.
 - [ ] **T018 — Planejar smoke tests reais e teardown.** Derivar cenários exclusivos de ECR, ECS/Fargate, IAM, S3, Cognito, Logs, rede e remanescentes nas specs correspondentes. **Verificação:** CA-AWS-014 somente após execução aprovada; até lá todos permanecem `R=pendente`.
@@ -35,4 +35,4 @@ A pesquisa documental inicial e o contrato local de STS estão concluídos. Nenh
 ## 5. Aceite documental desta etapa
 
 - [x] **T019 — Preservar limites e evidências.** Não converter presença no manifesto ou score agregado em aprovação de fluxo, segurança ou runtime. **Evidência:** seções 5, 6, 7, 9 e 10 de `spec.md`.
-- [ ] **T020 — Revisar a matriz antes do walking skeleton AWS.** Confirmar que todas as operações necessárias à infraestrutura inicial foram adicionadas e classificadas. **Verificação:** revisão da spec atualizada e tarefas derivadas dos critérios de aceite; nenhum recurso real criado sem aprovação.
+- [ ] **T020 — Revisar a matriz antes do walking skeleton AWS.** Confirmar que todas as operações necessárias à infraestrutura inicial foram adicionadas e classificadas. **Revisão parcial concluída:** a spec 004 e a representação estruturada cobrem todas as operações usadas pelos módulos S3, ECR e CloudWatch Logs implementados, com refresh e destroy locais verificados. T005 e as matrizes de IAM, rede, ECS, Cognito, métricas, alarmes, Budgets e backend/bootstrap continuam pendentes antes do walking skeleton AWS; nenhum estado real deixou de ser `pendente`.

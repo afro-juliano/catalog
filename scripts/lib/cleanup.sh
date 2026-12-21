@@ -16,7 +16,7 @@ catalog_clean() {
     esac
 
     printf 'Serão removidos containers, redes e volumes do projeto Compose "%s".\n' "$project_name"
-    printf 'As imagens locais catalog-app, catalog-aws-emulator e catalog-playwright também serão removidas.\n'
+    printf 'As imagens locais catalog-app, catalog-aws-emulator, catalog-playwright e catalog-terraform também serão removidas.\n'
     if [ "$confirmed" = false ]; then
         if [ ! -t 0 ]; then
             catalog_die "Confirmação interativa indisponível; revise o escopo e use clean --yes."
@@ -38,7 +38,8 @@ catalog_clean() {
         catalog-app:development \
         catalog-app:runtime \
         catalog-aws-emulator:1.0.1111 \
-        catalog-playwright:development
+        catalog-playwright:development \
+        catalog-terraform:development
     do
         if docker image inspect "$image" >/dev/null 2>&1; then
             docker image rm "$image"

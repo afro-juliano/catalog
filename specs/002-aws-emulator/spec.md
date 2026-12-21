@@ -1,10 +1,11 @@
 # Especificação 002 — AWS Emulator e matriz de cobertura
 
-- **Status:** em implementação; pesquisa documental, preflight e contrato local de STS concluídos
+- **Status:** em implementação; preflight, contrato local de STS e ciclo Terraform inicial de S3/ECR/Logs concluídos no emulador
 - **Fase:** 1 — Especificações de fundação
-- **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/001-base-containers/spec.md`
+- **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/001-base-containers/spec.md`, `specs/004-infra-local-inicial/spec.md`
 - **Baseline do emulador:** `v1.0.1111`
-- **Última revisão:** 2026-12-16
+- **Baseline do provider Terraform AWS:** `6.22.0`
+- **Última revisão:** 2026-12-21
 
 ## 1. Objetivo
 
@@ -210,6 +211,67 @@ Somente a AWS real poderá validar emissão pelo container, configuração do dr
 | `cognito-idp:GetSigningCertificate` | Consultar certificado de assinatura quando usado pelo cliente SDK. | sim |
 
 Discovery OIDC, `authorize`, `token`, `userInfo`, JWKS, redirect do Hosted UI e validação de ID token são fluxos HTTP, não ficam demonstrados pela presença das operações SDK acima. Antes da autenticação, um spike na AWS real deverá validar callback com o endpoint temporário e requisitos HTTPS. ALB, domínio ou outros recursos não serão adicionados sem nova decisão e aprovação.
+
+### 7.7 Terraform inicial — S3, ECR e CloudWatch Logs
+
+Esta submatriz cobre a composição definida em `specs/004-infra-local-inicial/spec.md`, com provider `hashicorp/aws` `6.22.0`. As operações abaixo foram encontradas no manifesto fixado (`M=sim`), exceto `s3:GetBucketReplicationConfiguration`, explicitamente marcada `M=ausente`. O contrato Terraform local está `C=sim` para o ciclo implementado em 2026-12-21, incluindo apply, refresh/plan, destroy e verificação de ausência; a operação ausente tem somente esse contrato próprio e não valida replicação. Todas permanecem `R=pendente`.
+
+| Operação | Finalidade no provider/módulo |
+|---|---|
+| `sts:GetCallerIdentity` | Validação das credenciais temporárias e da conta pelo provider. |
+| `s3:CreateBucket` | Criar o bucket de imagens. |
+| `s3:HeadBucket` | Ler existência do bucket no refresh. |
+| `s3:GetBucketLocation` | Ler a região do bucket no refresh. |
+| `s3:GetBucketPolicy` | Ler policy ausente/configurada no refresh do recurso de bucket. |
+| `s3:GetBucketCors` | Ler CORS ausente/configurado no refresh. |
+| `s3:GetBucketWebsite` | Ler configuração de website ausente/configurada no refresh. |
+| `s3:GetBucketAccelerateConfiguration` | Ler aceleração ausente/configurada no refresh. |
+| `s3:GetBucketRequestPayment` | Ler pagamento pelo solicitante no refresh. |
+| `s3:GetBucketLogging` | Ler logging ausente/configurado no refresh. |
+| `s3:GetBucketLifecycleConfiguration` | Ler lifecycle ausente/configurado no refresh. |
+| `s3:GetBucketReplicationConfiguration` (`M=ausente`) | Ler replicação ausente/configurada; o contrato local cobre somente a resposta aceita pelo provider, sem validar replicação real. |
+| `s3:GetObjectLockConfiguration` | Ler object lock ausente/configurado no refresh. |
+| `s3:GetBucketAcl` | Ler o estado de ACL do recurso de bucket quando acionado pelo provider. |
+| `s3:GetBucketVersioning` | Ler o estado de versionamento no refresh, sem habilitá-lo nesta fatia. |
+| `s3:DeleteBucket` | Destruir o bucket vazio. |
+| `s3:PutBucketEncryption` | Configurar SSE-S3 `AES256`. |
+| `s3:GetBucketEncryption` | Ler a criptografia no refresh. |
+| `s3:DeleteBucketEncryption` | Remover a configuração explícita antes do bucket. |
+| `s3:PutPublicAccessBlock` | Configurar os quatro bloqueios de acesso público. |
+| `s3:GetPublicAccessBlock` | Ler os bloqueios no refresh. |
+| `s3:DeletePublicAccessBlock` | Remover a configuração antes do bucket. |
+| `s3:PutBucketOwnershipControls` | Configurar `BucketOwnerEnforced`. |
+| `s3:GetBucketOwnershipControls` | Ler ownership controls no refresh. |
+| `s3:DeleteBucketOwnershipControls` | Remover a configuração antes do bucket. |
+| `s3:PutBucketTagging` | Aplicar as tags obrigatórias. |
+| `s3:GetBucketTagging` | Ler as tags no refresh. |
+| `ecr:CreateRepository` | Criar repositório privado, scan on push, criptografia e imutabilidade. |
+| `ecr:DescribeRepositories` | Ler os atributos do repositório no refresh. |
+| `ecr:DeleteRepository` | Destruir o repositório vazio. |
+| `ecr:PutImageTagMutability` | Aplicar ou atualizar imutabilidade quando exigido pelo provider. |
+| `ecr:PutLifecyclePolicy` | Configurar retenção máxima de dez imagens. |
+| `ecr:GetLifecyclePolicy` | Ler a política no refresh. |
+| `ecr:DeleteLifecyclePolicy` | Remover a política antes do repositório. |
+| `ecr:TagResource` | Aplicar tags obrigatórias quando não enviadas na criação. |
+| `ecr:UntagResource` | Remover tags em atualizações. |
+| `ecr:ListTagsForResource` | Ler tags no refresh. |
+| `logs:CreateLogGroup` | Criar o grupo de logs. |
+| `logs:DescribeLogGroups` | Ler grupo e retenção no refresh. |
+| `logs:DeleteLogGroup` | Destruir o grupo. |
+| `logs:PutRetentionPolicy` | Configurar retenção de um dia. |
+| `logs:TagResource` | Aplicar tags obrigatórias quando não enviadas na criação. |
+| `logs:UntagResource` | Remover tags em atualizações. |
+| `logs:ListTagsForResource` | Ler tags pelo ARN no provider atual. |
+| `logs:ListTagsLogGroup` | Ler tags pelo nome em caminhos de compatibilidade do provider. |
+
+Evidências publicadas diretamente relevantes na baseline, com resultado individual `pass`:
+
+- `cloudwatch__dynamodb__ecr__events__iam__logs__s3__secretsmanager__sns__sqs__ssm.provider-refresh-discipline-23-resource-types`;
+- `ecr.create-describe-delete-repository`, `ecr.lifecycle-policy-round-trip` e `ecr.tag-resource-and-untag`;
+- `logs.create-log-group-visible-in-describe` e `logs.tag-resource-arn-then-list`;
+- `s3.bucket-encryption-config-lifecycle` e `s3.public-access-block`.
+
+A ausência de versionamento configurado não impede a leitura `GetBucketVersioning` pelo provider. As operações de objetos, imagens e eventos não integram este fluxo. Um trace usado para conferir operações adicionais do provider deverá permanecer temporário e não poderá expor credenciais; qualquer nova operação deverá ser adicionada a esta submatriz antes da alteração do módulo.
 
 ## 8. Matrizes pendentes por fatia
 

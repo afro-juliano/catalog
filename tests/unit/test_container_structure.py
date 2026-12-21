@@ -214,7 +214,7 @@ def test_compose_preserves_network_and_container_isolation() -> None:
         if image and not image.startswith("${"):
             if image.startswith("catalog-"):
                 assert re.fullmatch(
-                    r"catalog-(?:app|aws-emulator|playwright):[a-z0-9.-]+", image
+                    r"catalog-(?:app|aws-emulator|playwright|terraform):[a-z0-9.-]+", image
                 ), (name, image)
             else:
                 assert IMAGE_PATTERN.fullmatch(image), (name, image)
@@ -256,7 +256,7 @@ def test_aws_clients_use_only_temporary_shared_credentials() -> None:
         "AWS_ROLE_ARN",
         "AWS_WEB_IDENTITY_TOKEN_FILE",
     }
-    for name in ("app", "aws-cli", "terraform", "contract"):
+    for name in ("app", "aws-cli", "terraform", "terraform-test", "contract"):
         service = services[name]
         assert prohibited.isdisjoint(service["environment"]), name
         assert "aws-client:/run/aws:ro" in service["volumes"], name
@@ -265,17 +265,32 @@ def test_aws_clients_use_only_temporary_shared_credentials() -> None:
         ), name
         expected_endpoint = (
             "https://127.0.0.1:9297"
-            if name in {"aws-cli", "contract"}
+            if name in {"aws-cli", "terraform-test", "contract"}
             else "https://aws-emulator:9297"
         )
         assert service["environment"]["AWS_ENDPOINT_URL"] == expected_endpoint
         assert service["environment"]["AWS_EC2_METADATA_DISABLED"] == "true"
-    for name in ("aws-cli", "contract"):
+    for name in ("aws-cli", "terraform-test", "contract"):
         assert services[name]["network_mode"] == "service:aws-emulator"
         assert "networks" not in services[name]
-    assert services["contract"]["user"] == "10001:10001"
+        assert services[name]["user"] == "10001:10001"
     bootstrap = services["aws-bootstrap"]
     assert bootstrap["user"] == "10001:10001"
     assert "aws-emulator-state:/home/emulator/.aws/emulator:ro" in bootstrap["volumes"]
     assert "aws-client:/run/aws" in bootstrap["volumes"]
     assert "cat " not in bootstrap["command"][0]
+
+
+def test_terraform_test_is_read_only_loopback_and_shares_emulator_network() -> None:
+    service = compose_services()["terraform-test"]
+    assert service["image"] == "catalog-terraform:development"
+    assert service["pull_policy"] == "never"
+    assert service["user"] == "10001:10001"
+    assert service["network_mode"] == "service:aws-emulator"
+    assert "networks" not in service
+    assert ".:/workspace:ro" in service["volumes"]
+    assert "./scripts/lib/infra-test.sh:/usr/local/bin/infra-test:ro" in service["volumes"]
+    assert service["environment"]["AWS_ENDPOINT_URL"] == "https://127.0.0.1:9297"
+    assert service["environment"]["AWS_CA_BUNDLE"] == "/run/aws/ca.crt"
+    assert service["depends_on"]["aws-emulator"]["condition"] == "service_healthy"
+    assert service["entrypoint"] == ["/bin/sh", "/usr/local/bin/infra-test"]

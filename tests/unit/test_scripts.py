@@ -82,11 +82,58 @@ def test_catalog_diagnoses_missing_compose(tmp_path: Path) -> None:
     assert "Docker Compose v2" in result.stderr
 
 
-def test_catalog_reports_pending_command_after_preflight(tmp_path: Path) -> None:
-    install_docker_stub(tmp_path, "exit 0")
-    result = run_catalog("infra", "test", path=tmp_path)
-    assert result.returncode == 2
-    assert "ainda não implementado" in result.stderr
+def test_infra_test_runs_preflight_lifecycle_absence_check_and_cleanup(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in\n'
+        '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
+        '  "wait "*) printf "0\\n" ;;\n'
+        '  *"exec -T aws-emulator aws-emulator -v"*) '
+        'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
+        "esac\nexit 0",
+    )
+    result = run_catalog(
+        "infra", "test", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "catalog-test-infra-test-" in calls
+    assert "build terraform aws-emulator" in calls
+    preflight_idx = calls.index("run --rm --no-deps aws-cli")
+    terraform_idx = calls.index("run --rm --no-deps terraform-test")
+    absence_idx = calls.index("aws-cli /usr/local/bin/infra-verify-absent")
+    assert preflight_idx < terraform_idx < absence_idx
+    assert "down --volumes --remove-orphans" in calls
+
+
+def test_infra_test_preserves_failure_skips_absence_check_and_cleans_up(
+    tmp_path: Path,
+) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(
+        tmp_path,
+        'printf "%s\\n" "$*" >> "$DOCKER_LOG"\n'
+        'case "$*" in\n'
+        '  *"ps --all --quiet aws-bootstrap"*) printf "bootstrap-id\\n" ;;\n'
+        '  "wait "*) printf "0\\n" ;;\n'
+        '  *"exec -T aws-emulator aws-emulator -v"*) '
+        'printf "1.0.1111 7d0260587a02c6a9e6674cc59cf5a1d07cc170dc\\n" ;;\n'
+        '  *"run --rm --no-deps terraform-test"*) exit 17 ;;\n'
+        "esac\nexit 0",
+    )
+    result = run_catalog(
+        "infra", "test", path=tmp_path, extra_env={"DOCKER_LOG": str(log)}
+    )
+    assert result.returncode == 17
+    calls = log.read_text()
+    assert "infra-verify-absent" not in calls
+    assert "down --volumes --remove-orphans" in calls
 
 
 def test_migrate_and_seed_delegate_to_app_container_without_destructive_flags(
@@ -120,6 +167,21 @@ def test_lifecycle_commands_and_down_preserves_volumes(tmp_path: Path) -> None:
     assert "logs --no-color postgres" in calls
 
 
+def test_build_constructs_all_local_images_including_terraform(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_uname_stub(tmp_path)
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("build", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "build app aws-emulator" in calls
+    assert "build playwright" in calls
+    assert "build terraform" in calls
+    assert "--target runtime" in calls
+    assert "catalog-app:runtime" in calls
+
+
 def test_clean_requires_confirmation_without_terminal(tmp_path: Path) -> None:
     install_docker_stub(tmp_path, "exit 0")
     result = run_catalog("clean", path=tmp_path)
@@ -135,6 +197,7 @@ def test_clean_yes_is_scoped_and_removes_volumes(tmp_path: Path) -> None:
     calls = log.read_text()
     assert "down --volumes --remove-orphans" in calls
     assert "catalog-app:development" in calls
+    assert "catalog-terraform:development" in calls
     assert "prune" not in calls
 
 
@@ -323,6 +386,7 @@ def test_lint_runs_all_linters_and_cleans_up(tmp_path: Path) -> None:
     assert "python -m ruff check app tests" in calls
     assert "shellcheck -e SC1091 scripts/catalog" in calls
     assert "hadolint containers/app/Dockerfile" in calls
+    assert "containers/terraform/Dockerfile" in calls
     assert "down --volumes --remove-orphans" in calls
 
 
@@ -376,7 +440,7 @@ def test_scan_covers_dependencies_code_iac_and_images(tmp_path: Path) -> None:
     assert "python -m bandit -r app tests -lll" in calls
     assert "python -m pip_audit --local" in calls
     assert "image --download-db-only" in calls
-    for archive in ("app-development", "app-runtime", "aws-emulator", "playwright"):
+    for archive in ("app-development", "app-runtime", "aws-emulator", "playwright", "terraform"):
         assert f"rootfs /scan/{archive}" in calls
         assert f"rm -rf -- /scan/{archive}" in calls
     assert ".tar" not in calls
@@ -387,7 +451,29 @@ def test_scan_covers_dependencies_code_iac_and_images(tmp_path: Path) -> None:
     assert "--ignore-unfixed" in calls
     assert "--directory /workspace/infra --framework terraform" in calls
     assert "--directory /workspace/containers --framework dockerfile" in calls
-    assert calls.count("--skip-check CKV_DOCKER_2,CKV_DOCKER_7") == 2
+    assert (
+        "--directory /workspace/containers --framework dockerfile "
+        "--skip-check CKV_DOCKER_2,CKV_DOCKER_7 --compact" in calls
+    )
+    scan_calls = [line for line in calls.splitlines() if "trivy rootfs" in line]
+    terraform_scan = next(line for line in scan_calls if "rootfs /scan/terraform" in line)
+    assert "--ignorefile /workspace/containers/trivy/terraform.trivyignore" in terraform_scan
+    for line in scan_calls:
+        if line != terraform_scan:
+            assert "--ignorefile /workspace/containers/trivy/.trivyignore" in line
+            assert "terraform.trivyignore" not in line
+    for check in (
+        "CKV_AWS_158",
+        "CKV_AWS_338",
+        "CKV_AWS_136",
+        "CKV_AWS_18",
+        "CKV2_AWS_61",
+        "CKV_AWS_21",
+        "CKV2_AWS_62",
+        "CKV_AWS_144",
+        "CKV_AWS_145",
+    ):
+        assert check in calls
     checkov_calls = [line for line in calls.splitlines() if "checkov" in line]
     assert all("--check HIGH,CRITICAL" not in line for line in checkov_calls)
     assert "down --volumes --remove-orphans" in calls
@@ -444,6 +530,7 @@ def test_scan_stages_builds_and_removes_scanned_images_only_in_ci(tmp_path: Path
     assert "image rm catalog-app:runtime" in ci_calls
     assert "image rm catalog-aws-emulator:1.0.1111" in ci_calls
     assert "image rm catalog-playwright:development" in ci_calls
+    assert "image rm catalog-terraform:development" in ci_calls
     assert ci_calls.index("image rm catalog-aws-emulator:1.0.1111") < ci_calls.index(
         "build playwright"
     )

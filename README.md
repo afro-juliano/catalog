@@ -2,7 +2,7 @@
 
 Plataforma de catálogo de produtos desenvolvida como um monolito modular em Python, com páginas server-rendered, API REST, PostgreSQL e integração com serviços AWS. O projeto inclui desde o ambiente de desenvolvimento e os testes até infraestrutura como código, observabilidade e operações de deploy e teardown.
 
-> **Status atual:** a fundação de containers, automação, testes e validações está implementada. A aplicação e suas funcionalidades de catálogo ainda não foram desenvolvidas. Nenhum ambiente AWS real foi provisionado.
+> **Status atual:** a fundação de containers, o walking skeleton local e a infraestrutura Terraform inicial local estão implementados e verificados. As funcionalidades do catálogo público e da administração ainda não foram desenvolvidas. Nenhum ambiente AWS real foi provisionado.
 
 ## Visão do produto
 
@@ -43,28 +43,29 @@ Todas as imagens externas usam versão e digest fixados. O AWS Emulator oficial 
 ### Disponível
 
 - devcontainer isolado com Podman rootless;
+- walking skeleton FastAPI com páginas, health checks, PostgreSQL, migrations e seed idempotente;
 - imagens multi-stage da aplicação e imagem assinada do AWS Emulator;
 - Docker Compose com perfis para desenvolvimento, testes, AWS local, observabilidade e infraestrutura;
 - wrapper `./scripts/catalog` para centralizar os comandos;
-- testes unitários, integração com PostgreSQL e contratos STS positivo e negativo;
+- testes unitários, integração com PostgreSQL, contratos STS positivo/negativo e E2E com Playwright;
+- módulos Terraform `image_bucket`, `app_repository` e `app_log_group`, compostos nos ambientes `local` e `aws`;
+- `infra test` com apply, plan sem drift, destroy e verificação de remanescentes no AWS Emulator;
 - lint, typecheck e validação estática do Terraform;
 - scans de dependências, código, Dockerfiles, Terraform e filesystems das imagens;
-- workflow inicial do GitHub Actions, sem credenciais AWS ou OIDC;
+- workflow do GitHub Actions com jobs de testes, qualidade, infraestrutura e scan, sem credenciais AWS ou OIDC;
 - limpeza de containers, redes, volumes e imagens do projeto.
 
 ### Ainda pendente
 
-- walking skeleton e código da aplicação;
-- páginas, API de produtos e administração;
-- migrations e seeds de domínio;
-- testes end-to-end e comando `test all`;
-- módulos Terraform e testes apply/destroy no emulador;
+- páginas e API completas do catálogo público e da administração;
+- contratos S3, ECR e CloudWatch Logs pela aplicação, incluindo objetos, imagens e eventos de logs;
+- módulos IAM, rede, ECS, Cognito, métricas, alarmes, backend remoto e bootstrap;
 - autenticação OIDC/Cognito e o spike prévio de callback/HTTPS;
 - deploy, smoke tests e teardown na AWS real.
 
-### Pendência conhecida do CI
+### Verificação do CI
 
-No run `50093748818`, os jobs `unit`, `integration` e `quality` passaram, enquanto `contract` e `scan` falharam. Ambos os comandos passaram ao serem executados novamente localmente. A causa remota ainda depende da análise dos logs detalhados e está registrada como **T028** em [`specs/001-base-containers/tasks.md`](specs/001-base-containers/tasks.md).
+As causas das falhas remotas anteriores de `contract` e `scan` foram corrigidas na T028. O usuário revisou as correções com Gemini, validou localmente e dispensou uma nova confirmação remota nesta etapa. O novo job `infra` teve sua estrutura verificada pelos testes unitários e será exercitado no GitHub Actions quando houver push autorizado.
 
 ## Requisitos
 
@@ -91,13 +92,14 @@ cd catalog
 
 O `setup` baixa as imagens externas fixadas e constrói as imagens locais. O primeiro uso pode baixar um volume considerável de dados e exigir espaço em disco.
 
-No momento, somente a fundação pode ser iniciada. Por exemplo, para subir o PostgreSQL:
+Para subir o walking skeleton e suas dependências:
 
 ```sh
-./scripts/catalog up postgres
+./scripts/catalog up
 ./scripts/catalog ps
-./scripts/catalog logs postgres
 ```
+
+O `up` aplica as migrations e aguarda os health checks. Para executar somente o PostgreSQL, use `./scripts/catalog up postgres`.
 
 Para encerrar o ambiente preservando os volumes nomeados:
 
@@ -105,44 +107,48 @@ Para encerrar o ambiente preservando os volumes nomeados:
 ./scripts/catalog down
 ```
 
-O comando `./scripts/catalog up` sem argumentos ainda não representa um ambiente completo funcional, pois a aplicação não foi implementada.
-
 ## Comandos disponíveis
 
 | Comando | Finalidade |
 |---|---|
 | `./scripts/catalog setup` | Prepara as imagens e os caches do projeto. |
 | `./scripts/catalog build` | Constrói as imagens locais da aplicação, emulador e ferramentas. |
-| `./scripts/catalog up postgres` | Inicia o PostgreSQL do ambiente local. |
+| `./scripts/catalog up` | Inicia o walking skeleton e suas dependências. |
+| `./scripts/catalog up postgres` | Inicia somente o PostgreSQL do ambiente local. |
 | `./scripts/catalog down` | Encerra o ambiente preservando volumes nomeados. |
 | `./scripts/catalog ps` | Mostra o estado dos serviços. |
-| `./scripts/catalog logs postgres` | Exibe os logs do PostgreSQL. |
+| `./scripts/catalog logs [serviço]` | Exibe os logs de um serviço. |
+| `./scripts/catalog migrate` | Aplica as migrations Alembic. |
+| `./scripts/catalog seed` | Executa o seed idempotente. |
 | `./scripts/catalog aws-check` | Valida HTTPS, SigV4 e STS no emulador. |
 | `./scripts/catalog test unit` | Executa testes unitários sem serviços externos. |
 | `./scripts/catalog test integration` | Executa integração com um PostgreSQL novo e isolado. |
-| `./scripts/catalog test contract` | Executa os contratos atualmente suportados no AWS Emulator. |
+| `./scripts/catalog test contract` | Executa os contratos STS atualmente suportados no AWS Emulator. |
+| `./scripts/catalog test e2e` | Executa o fluxo do walking skeleton com Playwright/Chromium. |
+| `./scripts/catalog test all` | Executa unit, integration, contract e e2e em sequência. |
 | `./scripts/catalog lint` | Executa Ruff, ShellCheck e Hadolint. |
 | `./scripts/catalog typecheck` | Executa Mypy em modo estrito. |
 | `./scripts/catalog infra fmt` | Confere a formatação do Terraform. |
-| `./scripts/catalog infra validate` | Valida estaticamente os ambientes Terraform existentes. |
+| `./scripts/catalog infra validate` | Valida os ambientes Terraform usando o mirror local do provider. |
+| `./scripts/catalog infra test` | Aplica, verifica drift, destrói e confere ausência dos três módulos no emulador. |
 | `./scripts/catalog scan` | Executa todos os scans de segurança disponíveis. |
 | `./scripts/catalog clean` | Remove recursos locais do projeto após confirmação. |
 | `./scripts/catalog clean --yes` | Executa a limpeza sem interação, para automação. |
 
-`test e2e`, `test all`, `migrate`, `seed` e `infra test` permanecem indisponíveis até as respectivas fatias serem implementadas.
-
 ## Testes e qualidade
 
-Uma verificação local típica da fundação é:
+Uma verificação local típica é:
 
 ```sh
 ./scripts/catalog test unit
 ./scripts/catalog test integration
 ./scripts/catalog test contract
+./scripts/catalog test e2e
 ./scripts/catalog lint
 ./scripts/catalog typecheck
 ./scripts/catalog infra fmt
 ./scripts/catalog infra validate
+./scripts/catalog infra test
 ./scripts/catalog scan
 ```
 
@@ -150,8 +156,9 @@ Cada execução de teste utiliza projeto Compose, rede e estado isolados, com li
 
 O escopo atual dos testes é deliberadamente limitado:
 
-- integração cobre a fundação do PostgreSQL, ainda sem migrations de domínio;
-- contratos cobrem somente `sts:GetCallerIdentity` e rejeição de credenciais inválidas;
+- integração cobre PostgreSQL, migrations, seed, restrições de schema e endpoints HTTP do walking skeleton;
+- contratos da aplicação cobrem somente `sts:GetCallerIdentity` e rejeição de credenciais inválidas;
+- infraestrutura cobre o ciclo de bucket, repositório ECR e grupo de logs, sem objetos, imagens de container ou eventos de logs;
 - nenhum teste local comprova comportamento de ECS/Fargate, segurança IAM ou serviços AWS reais.
 
 ## Isolamento e segurança
@@ -170,17 +177,17 @@ O AWS Emulator não executa workloads ECS/Fargate e não comprova rede `awsvpc`,
 
 ```text
 .
-├── app/                    # Código da aplicação; ainda aguarda o walking skeleton
+├── app/                    # Walking skeleton FastAPI e código da aplicação
 ├── containers/             # Dockerfiles, versões e digests das imagens
 ├── docs/                   # Documentação durável e plano mestre
-├── infra/                  # Bootstrap, módulos e ambientes Terraform
+├── infra/                  # Módulos e ambientes Terraform; bootstrap pendente
 ├── scripts/                # Interface canônica e automação operacional
 ├── specs/                  # Especificações, planos e tarefas por fatia
 ├── tests/
 │   ├── unit/               # Regras e estrutura sem serviços externos
-│   ├── integration/        # PostgreSQL e futuras migrations
-│   ├── contract/           # Contratos com o AWS Emulator
-│   └── e2e/                # Futuros fluxos com Playwright
+│   ├── integration/        # PostgreSQL, migrations, seed e HTTP
+│   ├── contract/           # Contratos STS com o AWS Emulator
+│   └── e2e/                # Walking skeleton com Playwright
 ├── compose.yaml            # Serviços e perfis locais
 ├── compose.test.yaml       # Isolamento das execuções de teste
 └── .github/workflows/      # Validação local no GitHub Actions
@@ -196,9 +203,10 @@ Documentos principais:
 - [Base de containers](specs/001-base-containers/spec.md): ambiente local, interface operacional e critérios de aceite;
 - [Tarefas da fundação](specs/001-base-containers/tasks.md): progresso, evidências e pendências;
 - [AWS Emulator](specs/002-aws-emulator/spec.md): operações previstas, cobertura e limites da emulação;
+- [Infraestrutura inicial local](specs/004-infra-local-inicial/spec.md): módulos, matriz e evidências do ciclo Terraform;
 - [Guia de contribuição para agentes](AGENTS.md): regras de arquitetura, isolamento e verificação.
 
-A próxima ação é diagnosticar as falhas remotas de `contract` e `scan` na T028. Em seguida, o roadmap prevê a especificação e implementação do walking skeleton local.
+A próxima ação é publicar esta fatia por PR para `development`, após autorização explícita de commit, push e abertura do PR. Depois, o roadmap prevê a Fase 6 (catálogo público) ou a continuação das matrizes e dos módulos de infraestrutura ainda pendentes.
 
 ## AWS real, custos e teardown
 

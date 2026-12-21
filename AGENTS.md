@@ -2,7 +2,7 @@
 
 ## Contexto
 
-Este diretório é a raiz do projeto **Catálogo de produtos**. A fundação de containers e o walking skeleton local estão implementados e verificados; o catálogo público, a administração, os módulos Terraform e o ambiente AWS real seguem nas próximas fases.
+Este diretório é a raiz do projeto **Catálogo de produtos**. A fundação de containers, o walking skeleton local e a infraestrutura Terraform inicial local estão implementados e verificados; o catálogo público, a administração, a infraestrutura AWS restante e o ambiente real seguem nas próximas fases.
 
 Antes de qualquer tarefa, leia `docs/plano-mestre.md`. Ele registra as decisões aprovadas de produto, arquitetura, SDD, testes, containers, AWS Emulator, CI/CD, observabilidade, custos e teardown.
 
@@ -17,7 +17,14 @@ Antes de qualquer tarefa, leia `docs/plano-mestre.md`. Ele registra as decisões
 7. Mantenha o ambiente AWS descartável e destrutível.
 8. Não adicione recursos AWS com custo fixo ou fora da arquitetura aprovada sem autorização explícita.
 9. Não introduza Node.js ou uma SPA para o frontend.
-10. Não faça commit, push ou crie PR sem solicitação explícita do usuário.
+10. Não faça commit, push, merge ou crie PR sem solicitação explícita do usuário.
+
+## Fluxo Git e Pull Requests
+
+- `main` é a branch estável e `development` é a branch de integração do trabalho aprovado pelo usuário.
+- Novas fatias podem usar branches próprias derivadas de `development`, com PR para `development`; a promoção de um conjunto estável para `main` ocorre por PR de `development` para `main`.
+- Todo PR deve descrever escopo, critérios de aceite, verificações executadas, limites da evidência e impactos relevantes em segurança, custo e teardown.
+- Commit, push, abertura e merge de PR exigem autorização explícita do usuário em cada operação. A revisão e os checks do PR devem ser acompanhados antes de solicitar aprovação para merge.
 
 ## Decisões de arquitetura
 
@@ -96,7 +103,7 @@ A stack de aplicação e testes deve precisar apenas de Docker Engine e Docker C
 - Fixe versões de imagens e dependências para reprodutibilidade.
 - Reutilize as mesmas definições de containers no GitHub Actions.
 
-Os Dockerfiles, o Compose e os comandos canônicos da stack ainda serão criados na fase de fundação. O devcontainer do agente já existe e é executado separadamente com Podman.
+Os Dockerfiles, o Compose e os comandos canônicos da stack estão implementados e são a referência obrigatória para desenvolvimento e CI. O devcontainer do agente é executado separadamente com Podman.
 
 ## AWS Emulator
 
@@ -204,28 +211,17 @@ O wrapper `./scripts/catalog` valida Docker Engine e Compose v2 e executa todo t
 ./scripts/catalog typecheck
 ./scripts/catalog infra fmt
 ./scripts/catalog infra validate
+./scripts/catalog infra test
 ./scripts/catalog aws-check
 ./scripts/catalog scan
 ./scripts/catalog clean --yes
 ```
 
-`./scripts/catalog infra test` continua pendente (`T023`) até existirem módulos Terraform e operações classificadas na matriz de `specs/002-aws-emulator/`. Os testes de integração cobrem banco limpo, migrations Alembic (`0001_initial_catalog_schema`), seed idempotente, restrições de schema e endpoints HTTP contra PostgreSQL 17.12. Os testes E2E executam Playwright/Chromium em container na rede interna contra o alias `catalog-web:8000`. Os contratos atuais cobrem STS positivo e negativo; não comprovam operações ECS, IAM ou S3 ainda não implementadas.
+`./scripts/catalog infra test` executa somente os módulos `image_bucket`, `app_repository` e `app_log_group`, com provider AWS `6.22.0` instalado por filesystem mirror. A execução local verificou apply de sete recursos, plan sem drift, destroy e ausência de remanescentes no emulador; cenários fora da matriz e endpoints externos são rejeitados. Os testes de integração cobrem banco limpo, migrations Alembic (`0001_initial_catalog_schema`), seed idempotente, restrições de schema e endpoints HTTP contra PostgreSQL 17.12. Os testes E2E executam Playwright/Chromium em container na rede interna contra o alias `catalog-web:8000`. Os contratos da aplicação continuam limitados a STS positivo e negativo; o ciclo Terraform não comprova objetos S3, push/pull ECR, ingestão de logs, IAM ou ECS.
 
-O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `e2e`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; uma execução no GitHub Actions não deve ser presumida sem evidência do serviço.
+O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `e2e`, `infra`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; o novo job `infra` ainda será exercitado no GitHub Actions após push autorizado.
 
-Durante a criação da base de containers, atualize esta seção com os comandos reais para:
-
-- preparar o ambiente;
-- iniciar e encerrar o ambiente local;
-- executar aplicação;
-- executar testes unitários, integração, contrato e e2e;
-- executar lint e typecheck;
-- executar migrations e seeds;
-- validar Terraform;
-- construir e escanear imagens;
-- limpar containers e volumes.
-
-Depois que forem definidos, esses comandos serão a referência obrigatória para desenvolvimento e CI.
+Esses comandos são a referência obrigatória para desenvolvimento e CI e devem ser atualizados junto com qualquer mudança de comportamento.
 
 ## Definition of Done
 
@@ -242,4 +238,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Confirmar no GitHub Actions a correção dos jobs `contract` e `scan` (T028 de `specs/001-base-containers/tasks.md`) e o novo job `e2e` após push autorizado pelo usuário. Em seguida, iniciar a Fase 4 (infraestrutura Terraform inicial, completando as matrizes pendentes de `specs/002-aws-emulator/` e habilitando `T023` apenas para fluxos suportados) ou a Fase 6 (catálogo público). Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas specs 001 e 002, sem desabilitar TLS ou SigV4.
+Publicar a Fase 4 por PR para `development`, após autorização explícita de commit, push e abertura do PR, e acompanhar o novo job `infra` no GitHub Actions. Em seguida, iniciar a Fase 6 (catálogo público) ou completar as matrizes e os módulos de infraestrutura ainda pendentes. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas specs 001 e 002, sem desabilitar TLS ou SigV4.

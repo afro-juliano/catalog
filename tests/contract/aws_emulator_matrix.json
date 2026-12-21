@@ -1,0 +1,332 @@
+{
+  "emulator_version": "1.0.1111",
+  "emulator_commit": "7d0260587a02c6a9e6674cc59cf5a1d07cc170dc",
+  "manifest_commit": "5861b9208a1a9c5665cd634c68f00fb562bc7088",
+  "provider_version": "6.22.0",
+  "modules": {
+    "provider": {
+      "purpose": "Validar credenciais temporárias e conta do emulador.",
+      "operations": [
+        {
+          "name": "sts:GetCallerIdentity",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        }
+      ]
+    },
+    "image_bucket": {
+      "purpose": "Criar, ler, configurar, etiquetar e destruir o bucket privado de imagens.",
+      "operations": [
+        {
+          "name": "s3:CreateBucket",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:HeadBucket",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketLocation",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketPolicy",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketCors",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketWebsite",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketAccelerateConfiguration",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketRequestPayment",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketLogging",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketLifecycleConfiguration",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketReplicationConfiguration",
+          "manifest": "ausente",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetObjectLockConfiguration",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketAcl",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketVersioning",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:DeleteBucket",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:PutBucketEncryption",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketEncryption",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:DeleteBucketEncryption",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:PutPublicAccessBlock",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetPublicAccessBlock",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:DeletePublicAccessBlock",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:PutBucketOwnershipControls",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketOwnershipControls",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:DeleteBucketOwnershipControls",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:PutBucketTagging",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "s3:GetBucketTagging",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        }
+      ]
+    },
+    "app_repository": {
+      "purpose": "Criar, ler, configurar, etiquetar e destruir o repositório ECR e sua política de retenção.",
+      "operations": [
+        {
+          "name": "ecr:CreateRepository",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:DescribeRepositories",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:DeleteRepository",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:PutImageTagMutability",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:PutLifecyclePolicy",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:GetLifecyclePolicy",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:DeleteLifecyclePolicy",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:TagResource",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:UntagResource",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        },
+        {
+          "name": "ecr:ListTagsForResource",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        }
+      ]
+    },
+    "app_log_group": {
+      "purpose": "Criar, ler, configurar, etiquetar e destruir o grupo de logs com retenção mínima.",
+      "operations": [
+        {
+          "name": "logs:CreateLogGroup",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:DescribeLogGroups",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:DeleteLogGroup",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:PutRetentionPolicy",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:TagResource",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:UntagResource",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:ListTagsForResource",
+          "manifest": "sim",
+          "local": "aprovado",
+          "real": "pendente"
+        },
+        {
+          "name": "logs:ListTagsLogGroup",
+          "manifest": "sim",
+          "local": "pendente",
+          "real": "pendente"
+        }
+      ]
+    }
+  },
+  "fidelity_evidence": [
+    {
+      "unit_id": "cloudwatch__dynamodb__ecr__events__iam__logs__s3__secretsmanager__sns__sqs__ssm.provider-refresh-discipline-23-resource-types",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "ecr.create-describe-delete-repository",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "ecr.lifecycle-policy-round-trip",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "ecr.tag-resource-and-untag",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "logs.create-log-group-visible-in-describe",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "logs.tag-resource-arn-then-list",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "s3.bucket-encryption-config-lifecycle",
+      "outcome": "pass"
+    },
+    {
+      "unit_id": "s3.public-access-block",
+      "outcome": "pass"
+    }
+  ]
+}

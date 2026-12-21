@@ -13,7 +13,7 @@ catalog_lint() {
         -e SC1091 scripts/catalog scripts/lib/*.sh
     catalog_compose_test --profile test run --rm --no-deps hadolint \
         containers/app/Dockerfile containers/aws-emulator/Dockerfile \
-        containers/playwright/Dockerfile
+        containers/playwright/Dockerfile containers/terraform/Dockerfile
 }
 
 catalog_typecheck() {

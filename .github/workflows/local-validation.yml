@@ -70,9 +70,22 @@ jobs:
       - if: always()
         run: ./scripts/catalog clean --yes
 
+  infra:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      COMPOSE_PROJECT_NAME: catalog-ci-infra
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: ./scripts/catalog infra test
+      - if: always()
+        run: ./scripts/catalog clean --yes
+
   quality:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
+    timeout-minutes: 30
     env:
       COMPOSE_PROJECT_NAME: catalog-ci-quality
     steps:

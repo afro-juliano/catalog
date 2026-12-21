@@ -1,7 +1,7 @@
 # Plano mestre — Catálogo de produtos
 
 - **Data de consolidação:** 2026-12-07
-- **Status:** implementação da fundação em andamento; devcontainer, baseline de imagens e imagem assinada do AWS Emulator validados
+- **Status:** walking skeleton local e infraestrutura Terraform inicial local implementados e verificados; catálogo público e ambiente AWS real pendentes
 - **Raiz do futuro repositório:** `catalog/`
 - **Metodologia:** Spec-Driven Development (SDD) de ponta a ponta
 
@@ -430,6 +430,8 @@ Os arquivos `.gitkeep` preservam os diretórios ainda vazios e poderão ser remo
 - Testes suportados contra o emulador.
 - Pipeline de pull request.
 
+**Situação em 2026-12-21:** os módulos `image_bucket`, `app_repository` e `app_log_group` usam o provider AWS `6.22.0` com mirror local. O comando `infra test` executa apply, refresh/plan sem drift, destroy e verificação de remanescentes no emulador; o workflow possui job `infra`. IAM, rede, ECS, Cognito, backend remoto, demais matrizes e AWS real permanecem pendentes.
+
 ### Fase 5 — Walking skeleton AWS
 
 - Provisionar aplicação mínima.
@@ -514,8 +516,9 @@ Alertas de orçamento não bloqueiam gastos. O controle principal é o destroy c
 ## 18. Próxima sessão
 
 1. Ler `AGENTS.md` e este plano.
-2. Implementar e validar o `aws-check` com HTTPS, SigV4 e STS na T014 da spec 001.
-3. Seguir os incrementos restantes da spec 001, mantendo a matriz da spec 002 atualizada.
-4. Só então iniciar o walking skeleton local.
+2. Publicar a infraestrutura inicial local por PR para `development`, após autorização explícita de commit, push e abertura do PR.
+3. Acompanhar os checks do PR, incluindo o novo job `infra`, sem presumir execução remota antes da evidência do GitHub Actions.
+4. Iniciar a Fase 6 (catálogo público) ou completar as matrizes e módulos ainda pendentes da infraestrutura, conforme a prioridade aprovada.
+5. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação, sem desabilitar TLS ou SigV4.
 
-Nenhum código da aplicação foi escrito na consolidação deste plano.
+Nenhum recurso AWS real foi provisionado nesta etapa.
