@@ -40,4 +40,53 @@ case "$log_groups" in
         ;;
 esac
 
-printf 'S3, ECR e CloudWatch Logs sem recursos remanescentes do teste.\n'
+vpcs=$(aws ec2 describe-vpcs \
+    --filters Name=tag:Name,Values=catalog-local-vpc \
+    --query "Vpcs[].VpcId" \
+    --output text)
+case "$vpcs" in
+    ""|None) ;;
+    *)
+        printf 'Erro: VPC local permanece após o destroy.\n' >&2
+        exit 1
+        ;;
+esac
+
+security_groups=$(aws ec2 describe-security-groups \
+    --filters Name=group-name,Values=catalog-local-app-sg \
+    --query "SecurityGroups[].GroupId" \
+    --output text)
+case "$security_groups" in
+    ""|None) ;;
+    *)
+        printf 'Erro: security group local permanece após o destroy.\n' >&2
+        exit 1
+        ;;
+esac
+
+for role_name in catalog-local-ecs-execution-role catalog-local-ecs-task-role; do
+    if aws iam get-role --role-name "$role_name" >/dev/null 2>&1; then
+        printf 'Erro: role IAM local %s permanece após o destroy.\n' "$role_name" >&2
+        exit 1
+    else
+        role_status=$?
+    fi
+    if [ "$role_status" -ne 254 ]; then
+        printf 'Erro: falha ao verificar ausência da role IAM %s (status %s).\n' "$role_name" "$role_status" >&2
+        exit 1
+    fi
+done
+
+active_clusters=$(aws ecs describe-clusters \
+    --clusters catalog-local-cluster \
+    --query "clusters[?status=='ACTIVE'].clusterName" \
+    --output text)
+case "$active_clusters" in
+    ""|None) ;;
+    *)
+        printf 'Erro: cluster ECS local permanece ativo após o destroy.\n' >&2
+        exit 1
+        ;;
+esac
+
+printf 'S3, ECR, CloudWatch Logs, EC2/VPC, IAM e ECS sem recursos remanescentes do teste.\n'

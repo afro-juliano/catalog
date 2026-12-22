@@ -203,10 +203,11 @@ Documentos principais:
 - [Base de containers](specs/001-base-containers/spec.md): ambiente local, interface operacional e critérios de aceite;
 - [Tarefas da fundação](specs/001-base-containers/tasks.md): progresso, evidências e pendências;
 - [AWS Emulator](specs/002-aws-emulator/spec.md): operações previstas, cobertura e limites da emulação;
-- [Infraestrutura inicial local](specs/004-infra-local-inicial/spec.md): módulos, matriz e evidências do ciclo Terraform;
+- [Infraestrutura inicial local](specs/004-infra-local-inicial/spec.md): módulos iniciais, matriz e evidências do ciclo Terraform;
+- [Módulos de infraestrutura do laboratório e bootstrap](specs/005-infra-modulos-laboratorio/spec.md): rede, IAM ECS, serviço Fargate (`app` + sidecar PostgreSQL), bootstrap S3/OIDC/Budgets e evidências locais;
 - [Guia de contribuição para agentes](AGENTS.md): regras de arquitetura, isolamento e verificação.
 
-A Fase 4 foi concluída, validada no CI e mergeada na `main` pelo PR #1. O roadmap prevê a Fase 6 (catálogo público) ou a continuação das matrizes e dos módulos de infraestrutura ainda pendentes, com novas fatias desenvolvidas por PR.
+A Fase 4 inicial foi mergeada na `main` pelo PR #1, e os módulos pendentes de infraestrutura e `infra/bootstrap` foram implementados e verificados localmente na spec 005 (`feat/infra-modulos-fase5`). O próximo marco é a **Fase 5 (Walking skeleton AWS)** após revisão e PR desta fatia para `development`.
 
 ## AWS real, custos e teardown
 

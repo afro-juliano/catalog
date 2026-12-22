@@ -1,7 +1,7 @@
 # Plano mestre — Catálogo de produtos
 
 - **Data de consolidação:** 2026-12-07
-- **Status:** walking skeleton local e infraestrutura Terraform inicial local implementados e verificados; catálogo público e ambiente AWS real pendentes
+- **Status:** walking skeleton local, módulos de infraestrutura do laboratório (`image_bucket`, `app_repository`, `app_log_group`, `network`, `ecs_iam`, `ecs_service`) e `infra/bootstrap` implementados e verificados localmente; Fase 5 (Walking skeleton AWS real) e catálogo público pendentes
 - **Raiz do futuro repositório:** `catalog/`
 - **Metodologia:** Spec-Driven Development (SDD) de ponta a ponta
 
@@ -430,7 +430,7 @@ Os arquivos `.gitkeep` preservam os diretórios ainda vazios e poderão ser remo
 - Testes suportados contra o emulador.
 - Pipeline de pull request.
 
-**Situação em 2026-12-21:** os módulos `image_bucket`, `app_repository` e `app_log_group` usam o provider AWS `6.22.0` com mirror local. O comando `infra test` executa apply, refresh/plan sem drift, destroy e verificação de remanescentes no emulador; o workflow possui job `infra`. Os sete jobs passaram no run `50919015216` do PR #1, que foi mergeado na `main`. IAM, rede, ECS, Cognito, backend remoto, demais matrizes e AWS real permanecem pendentes.
+**Situação em 2026-12-22:** a Fase 4 inicial passou no run `50919015216` do PR #1 (mergeado na `main`). Na spec 005 (`feat/infra-modulos-fase5`), foram completadas as matrizes de EC2/VPC, IAM, ECS Terraform, Bootstrap/Backend S3, AWS Budgets e Resource Groups Tagging API, implementados os módulos `network`, `ecs_iam`, `ecs_service` (Fargate `awsvpc` com `app` + sidecar `postgres`) e `infra/bootstrap` (estado S3 sem DynamoDB, OIDC GitHub e Budgets de US$ 1), e validado o ciclo completo de 28 recursos no AWS Emulator (`infra test`), `infra validate` nos três roots e `scan` (94 checks Terraform e 294 Dockerfile no Checkov). Cognito (Fase 7, após spike OIDC/HTTPS), CloudWatch Alarms/Prometheus/Grafana (Fase 8) e execução real na AWS (Fase 5) permanecem pendentes.
 
 ### Fase 5 — Walking skeleton AWS
 
@@ -516,8 +516,8 @@ Alertas de orçamento não bloqueiam gastos. O controle principal é o destroy c
 ## 18. Próxima sessão
 
 1. Ler `AGENTS.md` e este plano.
-2. Iniciar a Fase 6 (catálogo público) ou completar as matrizes e módulos ainda pendentes da infraestrutura, conforme a prioridade aprovada.
-3. Derivar uma branch de fatia de `development` e abrir PR para `development`, com escopo, verificações, limites, custo e teardown.
-4. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação, sem desabilitar TLS ou SigV4.
+2. Publicar a fatia `feat/infra-modulos-fase5` (spec 005) por PR para `development`, após autorização explícita de commit, push e abertura do PR, e acompanhar os sete jobs do CI.
+3. Iniciar a **Fase 5 — Walking skeleton AWS**: especificar o fluxo real de bootstrap, estimativa Infracost, deploy por SHA no ECR/ECS, smoke tests e teardown (`destroy-app`/`destroy-all` + verificação por tags), sempre com aprovação explícita antes de qualquer operação real.
+4. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação em containers separados, sem desabilitar TLS ou SigV4.
 
-A Fase 4 foi validada no run `50919015216` e mergeada na `main` pelo PR #1. Nenhum recurso AWS real foi provisionado.
+Nenhum recurso AWS real foi provisionado até o momento.
