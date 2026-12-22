@@ -219,7 +219,7 @@ O wrapper `./scripts/catalog` valida Docker Engine e Compose v2 e executa todo t
 
 `./scripts/catalog infra test` executa somente os módulos `image_bucket`, `app_repository` e `app_log_group`, com provider AWS `6.22.0` instalado por filesystem mirror. A execução local verificou apply de sete recursos, plan sem drift, destroy e ausência de remanescentes no emulador; cenários fora da matriz e endpoints externos são rejeitados. Os testes de integração cobrem banco limpo, migrations Alembic (`0001_initial_catalog_schema`), seed idempotente, restrições de schema e endpoints HTTP contra PostgreSQL 17.12. Os testes E2E executam Playwright/Chromium em container na rede interna contra o alias `catalog-web:8000`. Os contratos da aplicação continuam limitados a STS positivo e negativo; o ciclo Terraform não comprova objetos S3, push/pull ECR, ingestão de logs, IAM ou ECS.
 
-O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `e2e`, `infra`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários; o novo job `infra` ainda será exercitado no GitHub Actions após push autorizado.
+O workflow `.github/workflows/local-validation.yml` reutiliza somente esses comandos nos jobs `unit`, `integration`, `contract`, `e2e`, `infra`, `quality` e `scan`, com permissão `contents: read`, sem OIDC ou credenciais AWS, projetos Compose separados e `clean --yes` com `if: always()`. Sua estrutura foi validada pelos testes unitários e os sete jobs passaram no run `50919015216` do PR #1, incluindo a primeira execução remota de `infra`.
 
 Esses comandos são a referência obrigatória para desenvolvimento e CI e devem ser atualizados junto com qualquer mudança de comportamento.
 
@@ -238,4 +238,4 @@ Uma tarefa só está concluída quando:
 
 ## Próxima tarefa planejada
 
-Publicar a Fase 4 por PR para `development`, após autorização explícita de commit, push e abertura do PR, e acompanhar o novo job `infra` no GitHub Actions. Em seguida, iniciar a Fase 6 (catálogo público) ou completar as matrizes e os módulos de infraestrutura ainda pendentes. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas specs 001 e 002, sem desabilitar TLS ou SigV4.
+A Fase 4 foi concluída, validada no run `50919015216` e mergeada na `main` pelo PR #1. Iniciar a Fase 6 (catálogo público) ou completar as matrizes e os módulos de infraestrutura ainda pendentes, conforme a prioridade aprovada. Antes dos contratos AWS da aplicação, resolver a limitação de SAN do certificado do emulador registrada nas specs 001 e 002, sem desabilitar TLS ou SigV4.

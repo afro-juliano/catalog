@@ -430,7 +430,7 @@ Os arquivos `.gitkeep` preservam os diretórios ainda vazios e poderão ser remo
 - Testes suportados contra o emulador.
 - Pipeline de pull request.
 
-**Situação em 2026-12-21:** os módulos `image_bucket`, `app_repository` e `app_log_group` usam o provider AWS `6.22.0` com mirror local. O comando `infra test` executa apply, refresh/plan sem drift, destroy e verificação de remanescentes no emulador; o workflow possui job `infra`. IAM, rede, ECS, Cognito, backend remoto, demais matrizes e AWS real permanecem pendentes.
+**Situação em 2026-12-21:** os módulos `image_bucket`, `app_repository` e `app_log_group` usam o provider AWS `6.22.0` com mirror local. O comando `infra test` executa apply, refresh/plan sem drift, destroy e verificação de remanescentes no emulador; o workflow possui job `infra`. Os sete jobs passaram no run `50919015216` do PR #1, que foi mergeado na `main`. IAM, rede, ECS, Cognito, backend remoto, demais matrizes e AWS real permanecem pendentes.
 
 ### Fase 5 — Walking skeleton AWS
 
@@ -516,9 +516,8 @@ Alertas de orçamento não bloqueiam gastos. O controle principal é o destroy c
 ## 18. Próxima sessão
 
 1. Ler `AGENTS.md` e este plano.
-2. Publicar a infraestrutura inicial local por PR para `development`, após autorização explícita de commit, push e abertura do PR.
-3. Acompanhar os checks do PR, incluindo o novo job `infra`, sem presumir execução remota antes da evidência do GitHub Actions.
-4. Iniciar a Fase 6 (catálogo público) ou completar as matrizes e módulos ainda pendentes da infraestrutura, conforme a prioridade aprovada.
-5. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação, sem desabilitar TLS ou SigV4.
+2. Iniciar a Fase 6 (catálogo público) ou completar as matrizes e módulos ainda pendentes da infraestrutura, conforme a prioridade aprovada.
+3. Derivar uma branch de fatia de `development` e abrir PR para `development`, com escopo, verificações, limites, custo e teardown.
+4. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação, sem desabilitar TLS ou SigV4.
 
-Nenhum recurso AWS real foi provisionado nesta etapa.
+A Fase 4 foi validada no run `50919015216` e mergeada na `main` pelo PR #1. Nenhum recurso AWS real foi provisionado.

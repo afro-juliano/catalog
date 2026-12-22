@@ -1,6 +1,6 @@
 # Especificação 004 — Infraestrutura Terraform inicial local
 
-- **Status:** implementada e verificada localmente
+- **Status:** implementada, verificada localmente e no GitHub Actions e mergeada na `main` pelo PR #1
 - **Fase:** 4 — Infraestrutura e pipeline local
 - **Referências:** `docs/plano-mestre.md`, `specs/001-base-containers/spec.md`, `specs/002-aws-emulator/spec.md`
 - **Última revisão:** 2026-12-21
@@ -139,7 +139,7 @@ Nenhum custo AWS é gerado nesta fatia. Não são adicionados KMS, NAT, ALB, RDS
 
 Remover os módulos e a imagem local de Terraform, executar `clean --yes` e reconstruir a revisão anterior. Como o estado do teste é temporário e o emulador é destruído, não há estado funcional a migrar.
 
-## 11. Evidências de aceite local
+## 11. Evidências de aceite local e CI
 
 Em 2026-12-21, as verificações foram executadas pelos comandos canônicos em containers:
 
@@ -150,5 +150,7 @@ Em 2026-12-21, as verificações foram executadas pelos comandos canônicos em c
 - `lint`: Ruff, ShellCheck e Hadolint aprovados;
 - `typecheck`: Mypy sem problemas em 27 arquivos;
 - `scan`: código zero, com cinco filesystems de imagem verificados e Checkov sem falhas (15 checks Terraform e 294 Dockerfile).
+
+No GitHub Actions, o run `50919015216` do PR #1 aprovou os sete jobs (`unit`, `integration`, `contract`, `e2e`, `infra`, `quality` e `scan`), incluindo a primeira execução remota de `infra`. O PR foi mergeado na `main` em 2026-12-21; a proteção da branch exigiu os checks e foi satisfeita.
 
 O scan utiliza as exceções temporárias de CVE descritas na seção Segurança. Nenhum recurso AWS real foi acessado. IAM, segurança de políticas, objetos S3, push/pull ECR, ingestão de logs pelo ECS e comportamento Fargate continuam pendentes de implementação ou validação apropriada.

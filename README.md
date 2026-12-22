@@ -65,7 +65,7 @@ Todas as imagens externas usam versão e digest fixados. O AWS Emulator oficial 
 
 ### Verificação do CI
 
-As causas das falhas remotas anteriores de `contract` e `scan` foram corrigidas na T028. O usuário revisou as correções com Gemini, validou localmente e dispensou uma nova confirmação remota nesta etapa. O novo job `infra` teve sua estrutura verificada pelos testes unitários e será exercitado no GitHub Actions quando houver push autorizado.
+As causas das falhas remotas anteriores de `contract` e `scan` foram corrigidas na T028. No run `50919015216` do PR #1, os sete jobs (`unit`, `integration`, `contract`, `e2e`, `infra`, `quality` e `scan`) passaram, incluindo a primeira execução remota de `infra`. O PR foi mergeado na `main`, e a proteção da branch exige PR, checks verdes, branch atualizada e conversas resolvidas.
 
 ## Requisitos
 
@@ -206,7 +206,7 @@ Documentos principais:
 - [Infraestrutura inicial local](specs/004-infra-local-inicial/spec.md): módulos, matriz e evidências do ciclo Terraform;
 - [Guia de contribuição para agentes](AGENTS.md): regras de arquitetura, isolamento e verificação.
 
-A próxima ação é publicar esta fatia por PR para `development`, após autorização explícita de commit, push e abertura do PR. Depois, o roadmap prevê a Fase 6 (catálogo público) ou a continuação das matrizes e dos módulos de infraestrutura ainda pendentes.
+A Fase 4 foi concluída, validada no CI e mergeada na `main` pelo PR #1. O roadmap prevê a Fase 6 (catálogo público) ou a continuação das matrizes e dos módulos de infraestrutura ainda pendentes, com novas fatias desenvolvidas por PR.
 
 ## AWS real, custos e teardown
 
