@@ -100,6 +100,10 @@ def install_aws_stub(tmp_path: Path) -> Path:
         '  "s3api head-bucket") exit "$S3_STATUS" ;;\n'
         '  "ecr describe-repositories") exit "$ECR_STATUS" ;;\n'
         '  "logs describe-log-groups") printf "%s\\n" "${LOGS_OUTPUT-}" ;;\n'
+        '  "ec2 describe-vpcs") printf "%s\\n" "${VPCS_OUTPUT-}" ;;\n'
+        '  "ec2 describe-security-groups") printf "%s\\n" "${SG_OUTPUT-}" ;;\n'
+        '  "iam get-role") exit "$IAM_STATUS" ;;\n'
+        '  "ecs describe-clusters") printf "%s\\n" "${ECS_OUTPUT-}" ;;\n'
         "esac\n"
         "exit 0\n"
     )
@@ -112,6 +116,10 @@ def verification_environment(
     s3_status: str = "254",
     ecr_status: str = "254",
     logs_output: str = "None",
+    vpcs_output: str = "None",
+    sg_output: str = "None",
+    iam_status: str = "254",
+    ecs_output: str = "None",
 ) -> dict[str, str]:
     environment = base_environment(tmp_path)
     environment.update(
@@ -120,6 +128,10 @@ def verification_environment(
             "S3_STATUS": s3_status,
             "ECR_STATUS": ecr_status,
             "LOGS_OUTPUT": logs_output,
+            "VPCS_OUTPUT": vpcs_output,
+            "SG_OUTPUT": sg_output,
+            "IAM_STATUS": iam_status,
+            "ECS_OUTPUT": ecs_output,
         }
     )
     return environment
@@ -135,25 +147,32 @@ def test_verify_absent_accepts_only_missing_resources(tmp_path: Path) -> None:
     assert "s3api head-bucket --bucket catalog-local-images" in calls
     assert "ecr describe-repositories --repository-names catalog-local/app" in calls
     assert "logs describe-log-groups" in calls
+    assert "ec2 describe-vpcs" in calls
+    assert "ec2 describe-security-groups" in calls
+    assert "iam get-role --role-name catalog-local-ecs-execution-role" in calls
+    assert "iam get-role --role-name catalog-local-ecs-task-role" in calls
+    assert "ecs describe-clusters --clusters catalog-local-cluster" in calls
 
 
 @pytest.mark.parametrize(
-    ("s3_status", "ecr_status", "logs_output", "message"),
+    ("overrides", "message"),
     [
-        ("0", "254", "None", "bucket local permanece"),
-        ("254", "0", "None", "repositório ECR local permanece"),
-        ("254", "254", "/catalog/local/app", "grupo de logs local permanece"),
+        ({"s3_status": "0"}, "bucket local permanece"),
+        ({"ecr_status": "0"}, "repositório ECR local permanece"),
+        ({"logs_output": "/catalog/local/app"}, "grupo de logs local permanece"),
+        ({"vpcs_output": "vpc-12345"}, "VPC local permanece"),
+        ({"sg_output": "sg-12345"}, "security group local permanece"),
+        ({"iam_status": "0"}, "role IAM local catalog-local-ecs-execution-role permanece"),
+        ({"ecs_output": "catalog-local-cluster"}, "cluster ECS local permanece ativo"),
     ],
 )
 def test_verify_absent_rejects_remaining_resources(
     tmp_path: Path,
-    s3_status: str,
-    ecr_status: str,
-    logs_output: str,
+    overrides: dict[str, str],
     message: str,
 ) -> None:
     install_aws_stub(tmp_path)
-    environment = verification_environment(tmp_path, s3_status, ecr_status, logs_output)
+    environment = verification_environment(tmp_path, **overrides)
 
     result = run_script(VERIFY_ABSENT, environment)
 
@@ -162,14 +181,18 @@ def test_verify_absent_rejects_remaining_resources(
 
 
 @pytest.mark.parametrize(
-    ("s3_status", "ecr_status"),
-    [("255", "254"), ("254", "255")],
+    "overrides",
+    [
+        {"s3_status": "255"},
+        {"ecr_status": "255"},
+        {"iam_status": "255"},
+    ],
 )
 def test_verify_absent_distinguishes_transport_errors_from_absence(
-    tmp_path: Path, s3_status: str, ecr_status: str
+    tmp_path: Path, overrides: dict[str, str]
 ) -> None:
     install_aws_stub(tmp_path)
-    environment = verification_environment(tmp_path, s3_status, ecr_status)
+    environment = verification_environment(tmp_path, **overrides)
 
     result = run_script(VERIFY_ABSENT, environment)
 

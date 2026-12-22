@@ -18,315 +18,250 @@
     "image_bucket": {
       "purpose": "Criar, ler, configurar, etiquetar e destruir o bucket privado de imagens.",
       "operations": [
-        {
-          "name": "s3:CreateBucket",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:HeadBucket",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketLocation",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketPolicy",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketCors",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketWebsite",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketAccelerateConfiguration",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketRequestPayment",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketLogging",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketLifecycleConfiguration",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketReplicationConfiguration",
-          "manifest": "ausente",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetObjectLockConfiguration",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketAcl",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketVersioning",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:DeleteBucket",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:PutBucketEncryption",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketEncryption",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:DeleteBucketEncryption",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:PutPublicAccessBlock",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetPublicAccessBlock",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:DeletePublicAccessBlock",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:PutBucketOwnershipControls",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketOwnershipControls",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:DeleteBucketOwnershipControls",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:PutBucketTagging",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "s3:GetBucketTagging",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        }
+        { "name": "s3:CreateBucket", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:HeadBucket", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketLocation", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketPolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketCors", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketWebsite", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketAccelerateConfiguration", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketRequestPayment", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketLogging", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketLifecycleConfiguration", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketReplicationConfiguration", "manifest": "ausente", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetObjectLockConfiguration", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketAcl", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketVersioning", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:DeleteBucket", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:PutBucketEncryption", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketEncryption", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:DeleteBucketEncryption", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:PutPublicAccessBlock", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetPublicAccessBlock", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:DeletePublicAccessBlock", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:PutBucketOwnershipControls", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketOwnershipControls", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:DeleteBucketOwnershipControls", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:PutBucketTagging", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "s3:GetBucketTagging", "manifest": "sim", "local": "aprovado", "real": "pendente" }
       ]
     },
     "app_repository": {
       "purpose": "Criar, ler, configurar, etiquetar e destruir o repositório ECR e sua política de retenção.",
       "operations": [
-        {
-          "name": "ecr:CreateRepository",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:DescribeRepositories",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:DeleteRepository",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:PutImageTagMutability",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:PutLifecyclePolicy",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:GetLifecyclePolicy",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:DeleteLifecyclePolicy",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:TagResource",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:UntagResource",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        },
-        {
-          "name": "ecr:ListTagsForResource",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        }
+        { "name": "ecr:CreateRepository", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:DescribeRepositories", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:DeleteRepository", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:PutImageTagMutability", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecr:PutLifecyclePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:GetLifecyclePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:DeleteLifecyclePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecr:TagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecr:UntagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecr:ListTagsForResource", "manifest": "sim", "local": "aprovado", "real": "pendente" }
       ]
     },
     "app_log_group": {
       "purpose": "Criar, ler, configurar, etiquetar e destruir o grupo de logs com retenção mínima.",
       "operations": [
-        {
-          "name": "logs:CreateLogGroup",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:DescribeLogGroups",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:DeleteLogGroup",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:PutRetentionPolicy",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:TagResource",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:UntagResource",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:ListTagsForResource",
-          "manifest": "sim",
-          "local": "aprovado",
-          "real": "pendente"
-        },
-        {
-          "name": "logs:ListTagsLogGroup",
-          "manifest": "sim",
-          "local": "pendente",
-          "real": "pendente"
-        }
+        { "name": "logs:CreateLogGroup", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "logs:DescribeLogGroups", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "logs:DeleteLogGroup", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "logs:PutRetentionPolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "logs:TagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "logs:UntagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "logs:ListTagsForResource", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "logs:ListTagsLogGroup", "manifest": "sim", "local": "pendente", "real": "pendente" }
+      ]
+    },
+    "network": {
+      "purpose": "Criar, ler, etiquetar e destruir VPC, subnet pública, IGW, rotas e security group restrito ao operador.",
+      "operations": [
+        { "name": "ec2:CreateVpc", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeVpcs", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeVpcAttribute", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:ModifyVpcAttribute", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DeleteVpc", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateSubnet", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeSubnets", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:ModifySubnetAttribute", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ec2:DeleteSubnet", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateInternetGateway", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeInternetGateways", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:AttachInternetGateway", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DetachInternetGateway", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DeleteInternetGateway", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateRouteTable", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeRouteTables", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateRoute", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DeleteRoute", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:AssociateRouteTable", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DisassociateRouteTable", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DeleteRouteTable", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateSecurityGroup", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeSecurityGroups", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeSecurityGroupRules", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:AuthorizeSecurityGroupIngress", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:RevokeSecurityGroupIngress", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:AuthorizeSecurityGroupEgress", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:RevokeSecurityGroupEgress", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:ModifySecurityGroupRules", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ec2:DeleteSecurityGroup", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:CreateTags", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DeleteTags", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ec2:DescribeTags", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ec2:DescribeNetworkInterfaces", "manifest": "sim", "local": "pendente", "real": "pendente" }
+      ]
+    },
+    "ecs_iam": {
+      "purpose": "Criar, ler, anexar, etiquetar e destruir roles e políticas mínimas das tarefas ECS (sem comprovar autorização real).",
+      "operations": [
+        { "name": "iam:CreateRole", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:GetRole", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:UpdateRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:UpdateAssumeRolePolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:DeleteRole", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:TagRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:UntagRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:ListRoleTags", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:ListRolePolicies", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:ListAttachedRolePolicies", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:ListInstanceProfilesForRole", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:CreatePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:GetPolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:GetPolicyVersion", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:ListPolicyVersions", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:DeletePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:DeletePolicyVersion", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:TagPolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:UntagPolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:ListPolicyTags", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:AttachRolePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "iam:DetachRolePolicy", "manifest": "sim", "local": "aprovado", "real": "pendente" }
+      ]
+    },
+    "ecs_service": {
+      "purpose": "Criar, ler, etiquetar e destruir cluster, task definition Fargate e serviço ECS no control plane (sem comprovar runtime Fargate).",
+      "operations": [
+        { "name": "ecs:CreateCluster", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:DescribeClusters", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:UpdateCluster", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:DeleteCluster", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:RegisterTaskDefinition", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:DescribeTaskDefinition", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:DeregisterTaskDefinition", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:DeleteTaskDefinitions", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:CreateService", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:DescribeServices", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:UpdateService", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:DeleteService", "manifest": "sim", "local": "aprovado", "real": "pendente" },
+        { "name": "ecs:ListTasks", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:DescribeTasks", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:StopTask", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:TagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:UntagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "ecs:ListTagsForResource", "manifest": "sim", "local": "aprovado", "real": "pendente" }
+      ]
+    },
+    "bootstrap": {
+      "purpose": "Provisionar bucket S3 de estado remoto com lock nativo, OIDC GitHub Actions e orçamento AWS Budgets de US$ 1.",
+      "operations": [
+        { "name": "s3:CreateBucket", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:HeadBucket", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:DeleteBucket", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:PutBucketEncryption", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:GetBucketEncryption", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:DeleteBucketEncryption", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:PutPublicAccessBlock", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:GetPublicAccessBlock", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:DeletePublicAccessBlock", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:PutBucketOwnershipControls", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:GetBucketOwnershipControls", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:DeleteBucketOwnershipControls", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:PutBucketTagging", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:GetBucketTagging", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:PutObject", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:GetObject", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:DeleteObject", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "s3:ListObjectsV2", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:CreateOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:GetOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:UpdateOpenIDConnectProviderThumbprint", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:AddClientIDToOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:RemoveClientIDFromOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:TagOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:UntagOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:ListOpenIDConnectProviderTags", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:DeleteOpenIDConnectProvider", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:CreateRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:GetRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:DeleteRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:TagRole", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:ListRoleTags", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:CreatePolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:GetPolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:GetPolicyVersion", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:ListPolicyVersions", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:DeletePolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:AttachRolePolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "iam:DetachRolePolicy", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:CreateBudget", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:DescribeBudget", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:UpdateBudget", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:DeleteBudget", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:DescribeNotificationsForBudget", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:DescribeSubscribersForNotification", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:CreateNotification", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:DeleteNotification", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:TagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:UntagResource", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "budgets:ListTagsForResource", "manifest": "sim", "local": "pendente", "real": "pendente" }
+      ]
+    },
+    "teardown_inventory": {
+      "purpose": "Inventariar recursos remanescentes por tags após destroy-app ou destroy-all.",
+      "operations": [
+        { "name": "resourcegroupstaggingapi:GetResources", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "resourcegroupstaggingapi:GetTagKeys", "manifest": "sim", "local": "pendente", "real": "pendente" },
+        { "name": "resourcegroupstaggingapi:GetTagValues", "manifest": "sim", "local": "pendente", "real": "pendente" }
       ]
     }
   },
   "fidelity_evidence": [
-    {
-      "unit_id": "cloudwatch__dynamodb__ecr__events__iam__logs__s3__secretsmanager__sns__sqs__ssm.provider-refresh-discipline-23-resource-types",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "ecr.create-describe-delete-repository",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "ecr.lifecycle-policy-round-trip",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "ecr.tag-resource-and-untag",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "logs.create-log-group-visible-in-describe",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "logs.tag-resource-arn-then-list",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "s3.bucket-encryption-config-lifecycle",
-      "outcome": "pass"
-    },
-    {
-      "unit_id": "s3.public-access-block",
-      "outcome": "pass"
-    }
+    { "unit_id": "budgets.create-describe-budget-fields-roundtrip", "outcome": "pass" },
+    { "unit_id": "budgets.create-notification-and-subscriber-roundtrip", "outcome": "pass" },
+    { "unit_id": "budgets.delete-budget-removes-resource", "outcome": "pass" },
+    { "unit_id": "budgets.tag-resource-and-list-tags-roundtrip", "outcome": "pass" },
+    { "unit_id": "cloudwatch__dynamodb__ecr__events__iam__logs__s3__secretsmanager__sns__sqs__ssm.provider-refresh-discipline-23-resource-types", "outcome": "pass" },
+    { "unit_id": "ec2.asgssh-subnet-map-public-ip-on-launch-defaults-false-and-round-trips", "outcome": "pass" },
+    { "unit_id": "ec2.delete-tags-removes-tag", "outcome": "pass" },
+    { "unit_id": "ec2.delete-vpc-with-attached-igw-dependency-violation-rejected", "outcome": "pass" },
+    { "unit_id": "ec2.delete-vpc-with-subnet-fails-dependency-violation", "outcome": "pass" },
+    { "unit_id": "ec2.deleted-security-group-rejects-every-rule-mutation", "outcome": "pass" },
+    { "unit_id": "ec2.route-table-routes-read-back-with-origin-and-state-beside-the-local-routes", "outcome": "pass" },
+    { "unit_id": "ecr.create-describe-delete-repository", "outcome": "pass" },
+    { "unit_id": "ecr.lifecycle-policy-round-trip", "outcome": "pass" },
+    { "unit_id": "ecr.tag-resource-and-untag", "outcome": "pass" },
+    { "unit_id": "ecs.cluster-lifecycle-active-to-deleted", "outcome": "pass" },
+    { "unit_id": "ecs.delete-task-definitions-batch-deletes-inactive-revisions-and-reports-the-active-one", "outcome": "pass" },
+    { "unit_id": "ecs.register-taskdef-unicode-tags-round-trip", "outcome": "pass" },
+    { "unit_id": "ecs.service-converges-running-count-to-desired", "outcome": "pass" },
+    { "unit_id": "ecs.service-create-active-state", "outcome": "pass" },
+    { "unit_id": "iam.attach-list-role-policies", "outcome": "pass" },
+    { "unit_id": "iam.create-get-policy", "outcome": "pass" },
+    { "unit_id": "iam.create-get-role", "outcome": "pass" },
+    { "unit_id": "iam.create-role-with-tags", "outcome": "pass" },
+    { "unit_id": "iam.delete-policy", "outcome": "pass" },
+    { "unit_id": "iam.delete-role", "outcome": "pass" },
+    { "unit_id": "iam.e2e-oidc-client-id-federation-workflow", "outcome": "pass" },
+    { "unit_id": "iam.oidc-provider-tag-lifecycle", "outcome": "pass" },
+    { "unit_id": "iam.oidc-thumbprint-list-order-round-trip", "outcome": "pass" },
+    { "unit_id": "iam.policy-tag-lifecycle", "outcome": "pass" },
+    { "unit_id": "logs.create-log-group-visible-in-describe", "outcome": "pass" },
+    { "unit_id": "logs.tag-resource-arn-then-list", "outcome": "pass" },
+    { "unit_id": "resourcegroupstaggingapi.resource-type-filter-narrows-tag-query", "outcome": "pass" },
+    { "unit_id": "resourcegroupstaggingapi.tag-filter-finds-resources-across-two-services", "outcome": "pass" },
+    { "unit_id": "s3.bucket-encryption-config-lifecycle", "outcome": "pass" },
+    { "unit_id": "s3.public-access-block", "outcome": "pass" }
   ]
 }
