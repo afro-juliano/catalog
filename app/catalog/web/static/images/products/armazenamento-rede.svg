@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Armazenamento e Rede">
+  <rect width="640" height="420" fill="#ecfeff"/>
+  <rect x="112" y="148" width="416" height="124" rx="16" fill="#0f172a"/>
+  <rect x="148" y="182" width="104" height="56" rx="8" fill="#0284c7"/>
+  <rect x="272" y="182" width="104" height="56" rx="8" fill="#1e293b"/>
+  <rect x="396" y="182" width="96" height="56" rx="8" fill="#1e293b"/>
+  <circle cx="468" cy="210" r="8" fill="#22c55e"/>
+</svg>

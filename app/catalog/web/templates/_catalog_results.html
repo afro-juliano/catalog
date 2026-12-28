@@ -1,0 +1,126 @@
+{% if validation_error %}
+<div class="alert alert-error" role="alert" data-testid="catalog-validation-error">
+  <strong>Filtro inválido:</strong> {{ validation_error }}
+</div>
+{% elif result %}
+<div class="results-bar" data-testid="catalog-results-summary">
+  <p>
+    {% if result.pagination.total_items == 0 %}
+      Nenhum produto encontrado
+    {% elif result.pagination.total_items == 1 %}
+      1 produto encontrado
+    {% else %}
+      {{ result.pagination.total_items }} produtos encontrados
+    {% endif %}
+    {% if result.pagination.total_pages > 0 %}
+      · Página {{ result.pagination.page }} de {{ result.pagination.total_pages }}
+    {% endif %}
+  </p>
+  {% if has_active_filters %}
+  <a href="/" class="text-link">Limpar filtros ativos</a>
+  {% endif %}
+</div>
+
+{% if result.items %}
+<div class="product-grid" data-testid="product-grid">
+  {% for product in result.items %}
+  <article class="product-card" data-testid="product-card" data-product-slug="{{ product.slug }}">
+    <a href="/produtos/{{ product.slug }}" class="product-media">
+      {% if product.primary_image %}
+      <img
+        src="{{ product.primary_image.url }}"
+        alt="{{ product.primary_image.alt_text }}"
+        loading="lazy"
+      >
+      {% else %}
+      <div class="image-placeholder" data-testid="product-placeholder">
+        <span>Sem imagem</span>
+      </div>
+      {% endif %}
+    </a>
+    <div class="product-body">
+      <span class="badge-category" data-testid="product-category">{{ product.category.name }}</span>
+      <h3 class="product-title">
+        <a href="/produtos/{{ product.slug }}">{{ product.name }}</a>
+      </h3>
+      {% if product.description %}
+      <p class="product-description">{{ product.description }}</p>
+      {% endif %}
+      <div class="product-footer">
+        <p class="product-price" data-testid="product-price">{{ product.price_formatted }}</p>
+        <p
+          class="stock-badge {% if product.in_stock %}stock-available{% else %}stock-empty{% endif %}"
+          data-testid="product-stock"
+        >
+          {% if product.in_stock %}
+            {{ product.stock_quantity }} em estoque
+          {% else %}
+            Esgotado
+          {% endif %}
+        </p>
+      </div>
+      <a href="/produtos/{{ product.slug }}" class="button button-outline">Ver detalhes</a>
+    </div>
+  </article>
+  {% endfor %}
+</div>
+
+{% if result.pagination.total_pages > 1 %}
+<nav class="pagination" aria-label="Paginação do catálogo" data-testid="catalog-pagination">
+  {% if previous_url %}
+  <a
+    href="{{ previous_url }}"
+    class="page-link"
+    data-testid="pagination-prev"
+    hx-get="{{ previous_url }}"
+    hx-target="#catalog-results"
+    hx-swap="innerHTML"
+    hx-push-url="true"
+  >
+    Anterior
+  </a>
+  {% else %}
+  <span class="page-link is-disabled" aria-disabled="true">Anterior</span>
+  {% endif %}
+
+  <div class="page-numbers">
+    {% for item in pagination_links %}
+    <a
+      href="{{ item.url }}"
+      class="page-link {% if item.current %}is-current{% endif %}"
+      {% if item.current %}aria-current="page"{% endif %}
+      hx-get="{{ item.url }}"
+      hx-target="#catalog-results"
+      hx-swap="innerHTML"
+      hx-push-url="true"
+    >
+      {{ item.number }}
+    </a>
+    {% endfor %}
+  </div>
+
+  {% if next_url %}
+  <a
+    href="{{ next_url }}"
+    class="page-link"
+    data-testid="pagination-next"
+    hx-get="{{ next_url }}"
+    hx-target="#catalog-results"
+    hx-swap="innerHTML"
+    hx-push-url="true"
+  >
+    Próxima
+  </a>
+  {% else %}
+  <span class="page-link is-disabled" aria-disabled="true">Próxima</span>
+  {% endif %}
+</nav>
+{% endif %}
+{% else %}
+<div class="panel empty-state" data-testid="catalog-empty-state">
+  <h3>Nenhum produto encontrado</h3>
+  <p class="lead">Tente ajustar o termo de busca, a categoria ou a faixa de preço.</p>
+  <a href="/" class="button button-primary">Limpar filtros</a>
+</div>
+{% endif %}
+{% endif %}

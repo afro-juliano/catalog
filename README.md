@@ -2,7 +2,7 @@
 
 Plataforma de catálogo de produtos desenvolvida como um monolito modular em Python, com páginas server-rendered, API REST, PostgreSQL e integração com serviços AWS. O projeto inclui desde o ambiente de desenvolvimento e os testes até infraestrutura como código, observabilidade e operações de deploy e teardown.
 
-> **Status atual:** a fundação de containers, o walking skeleton local e a infraestrutura Terraform inicial local estão implementados e verificados. As funcionalidades do catálogo público e da administração ainda não foram desenvolvidas. Nenhum ambiente AWS real foi provisionado.
+> **Status atual:** a fundação de containers, o catálogo público completo (web Jinja2 + HTMX offline e API REST), os seis módulos de infraestrutura Terraform e `infra/bootstrap` estão implementados e verificados localmente em containers. A administração, a observabilidade avançada e o ambiente AWS real seguem nas próximas fases. Nenhum ambiente AWS real foi provisionado.
 
 ## Visão do produto
 
@@ -43,13 +43,13 @@ Todas as imagens externas usam versão e digest fixados. O AWS Emulator oficial 
 ### Disponível
 
 - devcontainer isolado com Podman rootless;
-- walking skeleton FastAPI com páginas, health checks, PostgreSQL, migrations e seed idempotente;
+- catálogo público completo com listagem paginada, busca por termo, filtros por categoria e faixa de preço, ordenação, página de detalhes com galeria de imagens locais, HTMX 2.0.4 offline (SHA-256 verificado), API REST OpenAPI (`/api/v1/categories`, `/api/v1/products`, `/api/v1/products/{slug}`), health checks, PostgreSQL 17, migrations (`0001` e `0002`) e seed idempotente;
 - imagens multi-stage da aplicação e imagem assinada do AWS Emulator;
 - Docker Compose com perfis para desenvolvimento, testes, AWS local, observabilidade e infraestrutura;
 - wrapper `./scripts/catalog` para centralizar os comandos;
-- testes unitários, integração com PostgreSQL, contratos STS positivo/negativo e E2E com Playwright;
-- módulos Terraform `image_bucket`, `app_repository` e `app_log_group`, compostos nos ambientes `local` e `aws`;
-- `infra test` com apply, plan sem drift, destroy e verificação de remanescentes no AWS Emulator;
+- testes unitários, integração com PostgreSQL, contratos STS positivo/negativo e E2E com Playwright (incluindo interatividade HTMX em rede interna sem egress);
+- módulos Terraform `image_bucket`, `app_repository`, `app_log_group`, `network`, `ecs_iam` e `ecs_service`, compostos nos ambientes `local` e `aws`, além de `infra/bootstrap` (estado S3 sem DynamoDB, OIDC GitHub e AWS Budgets US$ 1);
+- `infra test` com apply de 28 recursos, plan sem drift, destroy e verificação de remanescentes no AWS Emulator;
 - lint, typecheck e validação estática do Terraform;
 - scans de dependências, código, Dockerfiles, Terraform e filesystems das imagens;
 - workflow do GitHub Actions com jobs de testes, qualidade, infraestrutura e scan, sem credenciais AWS ou OIDC;
@@ -57,11 +57,11 @@ Todas as imagens externas usam versão e digest fixados. O AWS Emulator oficial 
 
 ### Ainda pendente
 
-- páginas e API completas do catálogo público e da administração;
-- contratos S3, ECR e CloudWatch Logs pela aplicação, incluindo objetos, imagens e eventos de logs;
-- módulos IAM, rede, ECS, Cognito, métricas, alarmes, backend remoto e bootstrap;
+- administração (CRUD de produtos, categorias, preço, estoque e upload de imagens);
+- contratos S3, ECR e CloudWatch Logs pela aplicação, incluindo objetos, URLs pré-assinadas e eventos de logs (após resolver o SAN do certificado do emulador);
 - autenticação OIDC/Cognito e o spike prévio de callback/HTTPS;
-- deploy, smoke tests e teardown na AWS real.
+- dashboards Grafana avançados e alarmes CloudWatch (Fase 8);
+- workflows e execução controlada de deploy, smoke tests e teardown na AWS real (Fase 5).
 
 ### Verificação do CI
 
@@ -92,14 +92,15 @@ cd catalog
 
 O `setup` baixa as imagens externas fixadas e constrói as imagens locais. O primeiro uso pode baixar um volume considerável de dados e exigir espaço em disco.
 
-Para subir o walking skeleton e suas dependências:
+Para subir a aplicação e suas dependências e popular os dados iniciais:
 
 ```sh
 ./scripts/catalog up
+./scripts/catalog seed
 ./scripts/catalog ps
 ```
 
-O `up` aplica as migrations e aguarda os health checks. Para executar somente o PostgreSQL, use `./scripts/catalog up postgres`.
+O `up` sobe o PostgreSQL, aplica as migrations Alembic pendentes e inicia os demais serviços aguardando os health checks; `seed` popula o catálogo de forma idempotente. Para executar somente o PostgreSQL (sem aplicar migrations), use `./scripts/catalog up postgres`.
 
 Para encerrar o ambiente preservando os volumes nomeados:
 
@@ -205,9 +206,10 @@ Documentos principais:
 - [AWS Emulator](specs/002-aws-emulator/spec.md): operações previstas, cobertura e limites da emulação;
 - [Infraestrutura inicial local](specs/004-infra-local-inicial/spec.md): módulos iniciais, matriz e evidências do ciclo Terraform;
 - [Módulos de infraestrutura do laboratório e bootstrap](specs/005-infra-modulos-laboratorio/spec.md): rede, IAM ECS, serviço Fargate (`app` + sidecar PostgreSQL), bootstrap S3/OIDC/Budgets e evidências locais;
+- [Catálogo público](specs/006-catalogo-publico/spec.md): listagem paginada, busca, filtros, ordenação, detalhes com galeria, API REST OpenAPI, HTMX offline e evidências em containers;
 - [Guia de contribuição para agentes](AGENTS.md): regras de arquitetura, isolamento e verificação.
 
-A Fase 4 inicial foi mergeada na `main` pelo PR #1, e os módulos pendentes de infraestrutura e `infra/bootstrap` foram implementados e verificados localmente na spec 005 (`feat/infra-modulos-fase5`). O próximo marco é a **Fase 5 (Walking skeleton AWS)** após revisão e PR desta fatia para `development`.
+A Spec 005 foi promovida para `main` pelo PR #3, e o catálogo público (Fase 6 / Spec 006) foi implementado e verificado localmente em containers na branch `feat/catalogo-publico`.
 
 ## AWS real, custos e teardown
 

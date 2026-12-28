@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Áudio e Vídeo">
+  <rect width="640" height="420" fill="#f5f3ff"/>
+  <path d="M196 232c0-74 56-132 124-132s124 58 124 132" fill="none" stroke="#1e293b" stroke-width="24" stroke-linecap="round"/>
+  <rect x="166" y="216" width="54" height="106" rx="22" fill="#4f46e5"/>
+  <rect x="420" y="216" width="54" height="106" rx="22" fill="#4f46e5"/>
+  <path d="M422 296c-26 36-62 46-102 46" fill="none" stroke="#1e293b" stroke-width="10" stroke-linecap="round"/>
+  <circle cx="314" cy="342" r="10" fill="#0f172a"/>
+</svg>

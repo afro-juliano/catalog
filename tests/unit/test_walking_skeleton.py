@@ -82,13 +82,15 @@ def test_home_page_renders_html_and_serves_static_css() -> None:
     with make_client(healthy=True) as client:
         html_response = client.get("/")
         css_response = client.get("/static/styles.css")
+        htmx_response = client.get("/static/vendor/htmx-2.0.4.min.js")
     assert html_response.status_code == 200
     assert "text/html" in html_response.headers["content-type"]
     assert "Catálogo de Produtos" in html_response.text
-    assert 'data-testid="categories-count">2<' in html_response.text
-    assert 'data-testid="products-count">3<' in html_response.text
+    assert "/static/vendor/htmx-2.0.4.min.js" in html_response.text
     assert css_response.status_code == 200
     assert "text/css" in css_response.headers["content-type"]
+    assert htmx_response.status_code == 200
+    assert "javascript" in htmx_response.headers["content-type"]
 
 
 def test_request_id_propagation_and_sanitization() -> None:

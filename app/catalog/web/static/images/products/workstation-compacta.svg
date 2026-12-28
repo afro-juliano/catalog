@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Workstation Compacta">
+  <rect width="640" height="420" fill="#eef2ff"/>
+  <rect x="150" y="110" width="340" height="200" rx="24" fill="#1e293b"/>
+  <rect x="176" y="138" width="288" height="144" rx="12" fill="#0f172a"/>
+  <circle cx="222" cy="210" r="18" fill="#2563eb"/>
+  <rect x="270" y="182" width="160" height="14" rx="7" fill="#334155"/>
+  <rect x="270" y="206" width="160" height="14" rx="7" fill="#334155"/>
+  <rect x="270" y="230" width="110" height="14" rx="7" fill="#38bdf8"/>
+</svg>
