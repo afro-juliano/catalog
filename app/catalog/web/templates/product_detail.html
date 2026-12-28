@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<nav class="breadcrumb" aria-label="Caminho de navegação">
+  <a href="/">Catálogo</a>
+  <span aria-hidden="true">/</span>
+  <a href="/?category={{ product.category.slug }}">{{ product.category.name }}</a>
+  <span aria-hidden="true">/</span>
+  <span aria-current="page">{{ product.name }}</span>
+</nav>
+
+<article class="panel detail-layout">
+  <div id="product-gallery" class="detail-gallery">
+    {% include "_product_gallery.html" %}
+  </div>
+  <div class="detail-info">
+    <span class="badge-category" data-testid="product-detail-category">{{ product.category.name }}</span>
+    <h2 class="detail-title" data-testid="product-detail-title">{{ product.name }}</h2>
+    <p class="detail-price" data-testid="product-detail-price">{{ product.price_formatted }}</p>
+    <p
+      class="stock-badge {% if product.in_stock %}stock-available{% else %}stock-empty{% endif %}"
+      data-testid="product-detail-stock"
+    >
+      {% if product.in_stock %}
+        {{ product.stock_quantity }} unidades disponíveis em estoque
+      {% else %}
+        Produto esgotado
+      {% endif %}
+    </p>
+    {% if product.description %}
+    <p class="detail-description" data-testid="product-detail-description">{{ product.description }}</p>
+    {% endif %}
+    <dl class="detail-specs">
+      <div>
+        <dt>Identificador</dt>
+        <dd>{{ product.slug }}</dd>
+      </div>
+      <div>
+        <dt>Categoria</dt>
+        <dd>{{ product.category.name }}</dd>
+      </div>
+      <div>
+        <dt>Estoque</dt>
+        <dd>{{ product.stock_quantity }}</dd>
+      </div>
+    </dl>
+    <div class="detail-actions">
+      <a href="/" class="button button-secondary">Voltar ao catálogo</a>
+      <a href="/?category={{ product.category.slug }}" class="button button-outline">
+        Ver mais em {{ product.category.name }}
+      </a>
+    </div>
+  </div>
+</article>
+{% endblock %}

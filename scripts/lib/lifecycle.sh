@@ -45,6 +45,12 @@ catalog_setup() {
 }
 
 catalog_up() {
+    if [ "$#" -eq 0 ]; then
+        catalog_compose --profile dev up --detach --wait postgres
+        catalog_compose --profile dev run --rm --no-deps app alembic upgrade head
+        catalog_compose --profile dev up --detach --wait
+        return 0
+    fi
     catalog_compose --profile dev up --detach --wait "$@"
 }
 

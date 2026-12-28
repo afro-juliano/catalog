@@ -14,6 +14,12 @@ class MetricsRegistry:
         self._request_counts: dict[tuple[str, str, str], int] = defaultdict(int)
         self._request_duration_sums: dict[tuple[str, str], float] = defaultdict(float)
         self._request_duration_counts: dict[tuple[str, str], int] = defaultdict(int)
+        self._search_counts: dict[str, int] = {"hit": 0, "empty": 0}
+
+    def observe_search(self, *, has_results: bool) -> None:
+        outcome = "hit" if has_results else "empty"
+        with self._lock:
+            self._search_counts[outcome] += 1
 
     def observe_request(
         self,
@@ -67,5 +73,19 @@ class MetricsRegistry:
                 lines.append(
                     f'catalog_http_request_duration_seconds_count{{method="{escaped_method}",'
                     f'path="{escaped_path}"}} {count}'
+                )
+            lines.extend(
+                [
+                    (
+                        "# HELP catalog_product_searches_total "
+                        "Total public product searches by outcome."
+                    ),
+                    "# TYPE catalog_product_searches_total counter",
+                ]
+            )
+            for outcome in ("hit", "empty"):
+                lines.append(
+                    f'catalog_product_searches_total{{outcome="{outcome}"}} '
+                    f"{self._search_counts[outcome]}"
                 )
         return "\n".join(lines) + "\n"

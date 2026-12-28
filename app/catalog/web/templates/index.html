@@ -1,32 +1,92 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="panel" aria-labelledby="catalog-summary-title">
-  <h2 id="catalog-summary-title">Ambiente operacional</h2>
-  <p class="lead">Aplicação inicializada e conectada ao PostgreSQL.</p>
-  <dl class="metrics-grid">
-    <div class="metric-card">
-      <dt>Categorias</dt>
-      <dd data-testid="categories-count">{{ categories_count }}</dd>
+<section class="panel filters-panel" aria-labelledby="catalog-filters-title">
+  <div class="section-heading">
+    <h2 id="catalog-filters-title">Explorar produtos</h2>
+    <p class="lead">Busque por termo, filtre por categoria ou faixa de preço e navegue entre páginas.</p>
+  </div>
+  <form
+    method="get"
+    action="/"
+    class="filters-form"
+    data-testid="catalog-search-form"
+    hx-get="/"
+    hx-target="#catalog-results"
+    hx-swap="innerHTML"
+    hx-push-url="true"
+  >
+    <div class="field field-search">
+      <label for="filter-q">Buscar</label>
+      <input
+        id="filter-q"
+        name="q"
+        type="search"
+        maxlength="100"
+        placeholder="Nome, descrição ou categoria..."
+        value="{{ form_values.q }}"
+      >
     </div>
-    <div class="metric-card">
-      <dt>Produtos</dt>
-      <dd data-testid="products-count">{{ products_count }}</dd>
+    <div class="field">
+      <label for="filter-category">Categoria</label>
+      <select id="filter-category" name="category">
+        <option value="">Todas as categorias</option>
+        {% for item in categories %}
+        <option
+          value="{{ item.slug }}"
+          {% if form_values.category == item.slug %}selected{% endif %}
+        >
+          {{ item.name }} ({{ item.active_products_count }})
+        </option>
+        {% endfor %}
+      </select>
     </div>
-    <div class="metric-card">
-      <dt>Ambiente</dt>
-      <dd data-testid="app-environment">{{ environment }}</dd>
+    <div class="field">
+      <label for="filter-min-price">Preço mínimo (R$)</label>
+      <input
+        id="filter-min-price"
+        name="min_price"
+        type="text"
+        inputmode="decimal"
+        placeholder="0,00"
+        value="{{ form_values.min_price }}"
+      >
     </div>
-    <div class="metric-card">
-      <dt>Versão</dt>
-      <dd data-testid="app-version">{{ version }}</dd>
+    <div class="field">
+      <label for="filter-max-price">Preço máximo (R$)</label>
+      <input
+        id="filter-max-price"
+        name="max_price"
+        type="text"
+        inputmode="decimal"
+        placeholder="9999,00"
+        value="{{ form_values.max_price }}"
+      >
     </div>
-  </dl>
-  <nav class="links" aria-label="Verificações técnicas">
-    <a href="/health/live">Liveness</a>
-    <a href="/health/ready">Readiness</a>
-    <a href="/api/v1/status">API Status</a>
-    <a href="/metrics">Métricas</a>
-    <a href="/docs">OpenAPI</a>
-  </nav>
+    <div class="field">
+      <label for="filter-sort">Ordenar por</label>
+      <select id="filter-sort" name="sort">
+        {% for sort_value, sort_label in sort_options %}
+        <option
+          value="{{ sort_value }}"
+          {% if form_values.sort == sort_value %}selected{% endif %}
+        >
+          {{ sort_label }}
+        </option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="filter-actions">
+      <button type="submit" class="button button-primary" data-testid="apply-filters">
+        Filtrar
+      </button>
+      <a href="/" class="button button-secondary" data-testid="clear-filters">
+        Limpar
+      </a>
+    </div>
+  </form>
+</section>
+
+<section id="catalog-results" class="catalog-results" aria-live="polite">
+  {% include "_catalog_results.html" %}
 </section>
 {% endblock %}

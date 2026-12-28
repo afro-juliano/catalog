@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Teclado Mecânico Compacto">
+  <rect width="640" height="420" fill="#f8fafc"/>
+  <rect x="76" y="128" width="488" height="176" rx="18" fill="#1e293b"/>
+  <g fill="#e2e8f0">
+    <rect x="104" y="156" width="42" height="32" rx="6"/>
+    <rect x="154" y="156" width="42" height="32" rx="6"/>
+    <rect x="204" y="156" width="42" height="32" rx="6"/>
+    <rect x="254" y="156" width="42" height="32" rx="6"/>
+    <rect x="304" y="156" width="42" height="32" rx="6"/>
+    <rect x="354" y="156" width="42" height="32" rx="6"/>
+    <rect x="404" y="156" width="42" height="32" rx="6"/>
+    <rect x="454" y="156" width="82" height="32" rx="6" fill="#3b82f6"/>
+    <rect x="104" y="198" width="60" height="32" rx="6"/>
+    <rect x="172" y="198" width="42" height="32" rx="6"/>
+    <rect x="222" y="198" width="42" height="32" rx="6"/>
+    <rect x="272" y="198" width="42" height="32" rx="6"/>
+    <rect x="322" y="198" width="42" height="32" rx="6"/>
+    <rect x="372" y="198" width="42" height="32" rx="6"/>
+    <rect x="422" y="198" width="114" height="32" rx="6"/>
+    <rect x="104" y="240" width="80" height="32" rx="6"/>
+    <rect x="192" y="240" width="234" height="32" rx="6"/>
+    <rect x="434" y="240" width="102" height="32" rx="6" fill="#64748b"/>
+  </g>
+</svg>

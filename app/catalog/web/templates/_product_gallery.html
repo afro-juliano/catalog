@@ -1,0 +1,29 @@
+<div class="gallery-main">
+  {% if selected_image %}
+  <img
+    src="{{ selected_image.url }}"
+    alt="{{ selected_image.alt_text }}"
+    data-testid="product-gallery-main"
+  >
+  {% else %}
+  <div class="image-placeholder image-placeholder-large" data-testid="product-placeholder">
+    <span>Sem imagem cadastrada</span>
+  </div>
+  {% endif %}
+</div>
+{% if product.images | length > 1 %}
+<div class="gallery-thumbs" aria-label="Galeria de imagens do produto">
+  {% for img in product.images %}
+  <a
+    href="/produtos/{{ product.slug }}?image={{ img.id }}"
+    class="gallery-thumb {% if selected_image and img.id == selected_image.id %}is-active{% endif %}"
+    data-testid="product-gallery-thumb"
+    hx-get="/produtos/{{ product.slug }}?image={{ img.id }}"
+    hx-target="#product-gallery"
+    hx-swap="innerHTML"
+  >
+    <img src="{{ img.url }}" alt="{{ img.alt_text }}">
+  </a>
+  {% endfor %}
+</div>
+{% endif %}

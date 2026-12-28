@@ -11,10 +11,20 @@ from fastapi import FastAPI, Request, Response
 from fastapi.responses import PlainTextResponse
 from fastapi.staticfiles import StaticFiles
 
+from catalog.api.catalog import router as catalog_api_router
 from catalog.api.health import router as health_router
 from catalog.api.status import router as status_router
 from catalog.config import Settings, get_settings
+from catalog.db.repository import SqlAlchemyCatalogRepository
 from catalog.db.session import CatalogCounts, Database
+from catalog.domain import (
+    CatalogRepository,
+    CatalogService,
+    CategorySummary,
+    LocalStaticImageUrlResolver,
+    ProductFilter,
+    ProductRecord,
+)
 from catalog.logging import configure_logging, request_id_context
 from catalog.metrics import MetricsRegistry
 from catalog.web.routes import router as web_router
@@ -31,6 +41,17 @@ class DatabaseClient(Protocol):
     def dispose(self) -> None: ...
 
 
+class _EmptyCatalogRepository:
+    def list_categories(self) -> list[CategorySummary]:
+        return []
+
+    def list_active_products(self, filters: ProductFilter) -> tuple[list[ProductRecord], int]:
+        return ([], 0)
+
+    def get_active_product_by_slug(self, slug: str) -> ProductRecord | None:
+        return None
+
+
 def resolve_request_id(header_value: str | None) -> str:
     if header_value and REQUEST_ID_PATTERN.fullmatch(header_value):
         return header_value
@@ -41,6 +62,8 @@ def create_app(
     *,
     settings: Settings | None = None,
     database: DatabaseClient | None = None,
+    catalog_repository: CatalogRepository | None = None,
+    catalog_service: CatalogService | None = None,
 ) -> FastAPI:
     active_settings = settings or get_settings()
     configure_logging(active_settings.log_level)
@@ -50,12 +73,28 @@ def create_app(
         app_version=active_settings.app_version,
         environment=active_settings.app_env,
     )
+    if catalog_service is not None:
+        active_catalog_service = catalog_service
+    else:
+        active_repository: CatalogRepository
+        if catalog_repository is not None:
+            active_repository = catalog_repository
+        elif isinstance(active_database, Database):
+            active_repository = SqlAlchemyCatalogRepository(active_database.session_factory)
+        else:
+            active_repository = _EmptyCatalogRepository()
+        active_catalog_service = CatalogService(
+            repository=active_repository,
+            image_resolver=LocalStaticImageUrlResolver(),
+            metrics=metrics,
+        )
 
     @asynccontextmanager
     async def lifespan(application: FastAPI) -> AsyncIterator[None]:
         application.state.settings = active_settings
         application.state.database = active_database
         application.state.metrics = metrics
+        application.state.catalog_service = active_catalog_service
         try:
             yield
         finally:
@@ -70,6 +109,7 @@ def create_app(
     application.state.settings = active_settings
     application.state.database = active_database
     application.state.metrics = metrics
+    application.state.catalog_service = active_catalog_service
 
     @application.middleware("http")
     async def observability_middleware(
@@ -120,6 +160,7 @@ def create_app(
     application.mount("/static", StaticFiles(directory=str(STATIC_DIR)), name="static")
     application.include_router(health_router)
     application.include_router(status_router)
+    application.include_router(catalog_api_router)
     application.include_router(web_router)
     return application
 

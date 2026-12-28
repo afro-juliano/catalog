@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Monitor IPS 27">
+  <rect width="640" height="420" fill="#f0f9ff"/>
+  <rect x="116" y="56" width="408" height="244" rx="14" fill="#0f172a"/>
+  <rect x="132" y="72" width="376" height="208" rx="6" fill="#1d4ed8"/>
+  <rect x="156" y="96" width="180" height="160" rx="8" fill="#ffffff" fill-opacity="0.16"/>
+  <rect x="352" y="96" width="132" height="74" rx="8" fill="#ffffff" fill-opacity="0.22"/>
+  <rect x="352" y="182" width="132" height="74" rx="8" fill="#ffffff" fill-opacity="0.12"/>
+  <rect x="296" y="300" width="48" height="48" fill="#64748b"/>
+  <rect x="220" y="344" width="200" height="16" rx="8" fill="#475569"/>
+</svg>

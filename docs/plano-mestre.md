@@ -1,7 +1,7 @@
 # Plano mestre — Catálogo de produtos
 
 - **Data de consolidação:** 2026-12-07
-- **Status:** walking skeleton local, módulos de infraestrutura do laboratório (`image_bucket`, `app_repository`, `app_log_group`, `network`, `ecs_iam`, `ecs_service`) e `infra/bootstrap` implementados e verificados localmente; Fase 5 (Walking skeleton AWS real) e catálogo público pendentes
+- **Status:** fundação de containers, módulos de infraestrutura do laboratório + `infra/bootstrap` (na `main` via PR #3) e **Fase 6 — Catálogo público** (`specs/006-catalogo-publico/`) implementados e verificados localmente em containers; Fase 7 (Administração), Fase 8 (Observabilidade avançada) e Fase 5 (AWS real) pendentes
 - **Raiz do futuro repositório:** `catalog/`
 - **Metodologia:** Spec-Driven Development (SDD) de ponta a ponta
 
@@ -445,6 +445,8 @@ Os arquivos `.gitkeep` preservam os diretórios ainda vazios e poderão ser remo
 - Implementar listagem, busca, filtros, paginação e detalhes.
 - Completar testes funcionais e end-to-end.
 
+**Situação em 2026-12-28:** antecipada localmente antes da AWS real por decisão do usuário e implementada na `specs/006-catalogo-publico/` (`feat/catalogo-publico`) com camada de domínio/serviço, migration `0002_add_product_images`, repositório sem N+1, seed expandido (4 categorias, 15 produtos ativos + 1 inativo + 16 imagens SVG locais), API REST (`/api/v1/categories`, `/api/v1/products`, `/api/v1/products/{slug}`), interface Jinja2 + HTMX 2.0.4 offline (SHA-256 verificado), métrica `catalog_product_searches_total` e aceite completo em containers (`test all`, `lint`, `typecheck`, `scan` e `infra fmt`/`validate`).
+
 ### Fase 7 — Administração
 
 - Implementar autenticação após a decisão do spike OIDC/TLS.
@@ -516,8 +518,7 @@ Alertas de orçamento não bloqueiam gastos. O controle principal é o destroy c
 ## 18. Próxima sessão
 
 1. Ler `AGENTS.md` e este plano.
-2. Publicar a fatia `feat/infra-modulos-fase5` (spec 005) por PR para `development`, após autorização explícita de commit, push e abertura do PR, e acompanhar os sete jobs do CI.
-3. Iniciar a **Fase 5 — Walking skeleton AWS**: especificar o fluxo real de bootstrap, estimativa Infracost, deploy por SHA no ECR/ECS, smoke tests e teardown (`destroy-app`/`destroy-all` + verificação por tags), sempre com aprovação explícita antes de qualquer operação real.
-4. Resolver a limitação de SAN do certificado do emulador antes dos contratos AWS da aplicação em containers separados, sem desabilitar TLS ou SigV4.
+2. Publicar a fatia `feat/catalogo-publico` (Spec 006) por commit, push e PR para `development` após autorização explícita, acompanhando os sete jobs do CI.
+3. Continuar a evolução local do produto (**Fase 7 — Administração**, incluindo spike OIDC/callback/HTTPS e resolução da limitação de SAN do AWS Emulator antes dos contratos S3 da aplicação) ou avançar para a **Fase 5 — Walking skeleton AWS** quando o usuário optar por iniciar os testes reais efêmeros na AWS.
 
 Nenhum recurso AWS real foi provisionado até o momento.

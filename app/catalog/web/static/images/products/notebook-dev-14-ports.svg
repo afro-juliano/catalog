@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" role="img" aria-label="Conexões Notebook Dev 14">
+  <rect width="640" height="420" fill="#f1f5f9"/>
+  <rect x="64" y="168" width="512" height="84" rx="22" fill="#334155"/>
+  <rect x="116" y="198" width="54" height="24" rx="12" fill="#0f172a"/>
+  <rect x="192" y="198" width="54" height="24" rx="12" fill="#0f172a"/>
+  <rect x="278" y="194" width="86" height="32" rx="6" fill="#0f172a"/>
+  <rect x="292" y="206" width="58" height="8" rx="2" fill="#38bdf8"/>
+  <circle cx="420" cy="210" r="14" fill="#0f172a"/>
+  <rect x="466" y="196" width="66" height="28" rx="5" fill="#0f172a"/>
+  <text x="320" y="312" text-anchor="middle" font-family="system-ui, sans-serif" font-size="22" font-weight="600" fill="#334155">USB4 · HDMI · Áudio · USB-A</text>
+</svg>

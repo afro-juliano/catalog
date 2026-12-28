@@ -156,15 +156,26 @@ def test_lifecycle_commands_and_down_preserves_volumes(tmp_path: Path) -> None:
     log = tmp_path / "docker.log"
     install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
     environment = {"DOCKER_LOG": str(log)}
-    for arguments in (("up", "postgres"), ("down",), ("ps",), ("logs", "postgres")):
+    for arguments in (("up",), ("up", "postgres"), ("down",), ("ps",), ("logs", "postgres")):
         result = run_catalog(*arguments, path=tmp_path, extra_env=environment)
         assert result.returncode == 0, result.stderr
     calls = log.read_text()
     assert "up --detach --wait postgres" in calls
+    assert "run --rm --no-deps app alembic upgrade head" in calls
     assert "down --remove-orphans" in calls
     assert "down --remove-orphans -v" not in calls
     assert "ps --all" in calls
     assert "logs --no-color postgres" in calls
+
+
+def test_up_with_specific_service_does_not_run_migrations(tmp_path: Path) -> None:
+    log = tmp_path / "docker.log"
+    install_docker_stub(tmp_path, 'printf "%s\\n" "$*" >> "$DOCKER_LOG"\nexit 0')
+    result = run_catalog("up", "postgres", path=tmp_path, extra_env={"DOCKER_LOG": str(log)})
+    assert result.returncode == 0, result.stderr
+    calls = log.read_text()
+    assert "up --detach --wait postgres" in calls
+    assert "alembic upgrade head" not in calls
 
 
 def test_build_constructs_all_local_images_including_terraform(tmp_path: Path) -> None:
