@@ -1,6 +1,6 @@
 # Especificação 001 — Base de containers e comandos canônicos
 
-- **Status:** fundação, walking skeleton e `infra test` restrito concluídos localmente; execução do novo job `infra` no Actions pendente de push autorizado
+- **Status:** fundação, walking skeleton e `infra test` restrito concluídos e verificados localmente e no GitHub Actions
 - **Fase:** 2 — Base de containers
 - **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/002-aws-emulator/spec.md`
 - **Última revisão:** 2026-12-21

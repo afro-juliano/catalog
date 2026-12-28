@@ -11,18 +11,19 @@ catalog_infra_fmt() {
         terraform fmt -check -recursive /workspace/infra
 }
 
-catalog_infra_validate_env() {
-    environment=$1
+catalog_infra_validate_dir() {
+    target_dir=$1
     catalog_compose_test --profile test --profile infra-local run --rm --no-deps \
         --entrypoint /bin/sh -e TF_DATA_DIR=/tmp/catalog-terraform terraform -c \
-        "terraform -chdir=/workspace/infra/envs/$environment init -backend=false -input=false -no-color && terraform -chdir=/workspace/infra/envs/$environment validate -no-color"
+        "terraform -chdir=/workspace/infra/$target_dir init -backend=false -input=false -no-color && terraform -chdir=/workspace/infra/$target_dir validate -no-color"
 }
 
 catalog_infra_validate() {
     catalog_test_init infra-validate
     catalog_infra_build
-    catalog_infra_validate_env local
-    catalog_infra_validate_env aws
+    catalog_infra_validate_dir envs/local
+    catalog_infra_validate_dir envs/aws
+    catalog_infra_validate_dir bootstrap
 }
 
 catalog_infra_test() {

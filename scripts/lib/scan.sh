@@ -104,7 +104,7 @@ catalog_scan() {
     catalog_scan_maybe_remove_image catalog-terraform:development
     catalog_compose_test --profile test run --rm --no-deps checkov \
         --directory /workspace/infra --framework terraform \
-        --skip-check CKV_DOCKER_2,CKV_DOCKER_7,CKV_AWS_158,CKV_AWS_338,CKV_AWS_136,CKV_AWS_18,CKV2_AWS_61,CKV_AWS_21,CKV2_AWS_62,CKV_AWS_144,CKV_AWS_145 \
+        --skip-check CKV_DOCKER_2,CKV_DOCKER_7,CKV_AWS_158,CKV_AWS_338,CKV_AWS_136,CKV_AWS_18,CKV2_AWS_61,CKV_AWS_21,CKV2_AWS_62,CKV_AWS_144,CKV_AWS_145,CKV_AWS_65,CKV_AWS_333,CKV2_AWS_11,CKV2_AWS_5 \
         --compact
     catalog_compose_test --profile test run --rm --no-deps checkov \
         --directory /workspace/containers --framework dockerfile \

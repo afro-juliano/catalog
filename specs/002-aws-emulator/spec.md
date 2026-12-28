@@ -1,15 +1,15 @@
 # Especificação 002 — AWS Emulator e matriz de cobertura
 
-- **Status:** em implementação; preflight, contrato local de STS e ciclo Terraform inicial de S3/ECR/Logs concluídos no emulador
+- **Status:** em implementação; preflight, contrato local de STS e ciclo Terraform local dos seis módulos de aplicação (S3, ECR, Logs, EC2/VPC, IAM e ECS) concluídos no emulador; matrizes de Bootstrap, Budgets e Tagging API inventariadas
 - **Fase:** 1 — Especificações de fundação
-- **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/001-base-containers/spec.md`, `specs/004-infra-local-inicial/spec.md`
+- **Referências:** `docs/plano-mestre.md`, `AGENTS.md`, `specs/001-base-containers/spec.md`, `specs/004-infra-local-inicial/spec.md`, `specs/005-infra-modulos-laboratorio/spec.md`
 - **Baseline do emulador:** `v1.0.1111`
 - **Baseline do provider Terraform AWS:** `6.22.0`
-- **Última revisão:** 2026-12-21
+- **Última revisão:** 2026-12-22
 
 ## 1. Objetivo
 
-Definir como o projeto inventaria operações AWS, verifica cobertura no AWS Emulator oficial e registra os limites de cada validação. A matriz inicial cobre STS, S3, ECR, ECS, CloudWatch Logs e Cognito Identity Provider, separando evidência publicada pela AWS, contrato local do projeto e validação na AWS real.
+Definir como o projeto inventaria operações AWS, verifica cobertura no AWS Emulator oficial e registra os limites de cada validação. A matriz cobre STS, S3, ECR, ECS, CloudWatch Logs, Cognito Identity Provider, EC2/VPC, IAM, AWS Budgets, Resource Groups Tagging API e Bootstrap/Backend S3, separando evidência publicada pela AWS, contrato local do projeto e validação na AWS real.
 
 ## 2. Escopo
 
@@ -28,7 +28,7 @@ Definir como o projeto inventaria operações AWS, verifica cobertura no AWS Emu
 - Uso de LocalStack ou substituição do emulador oficial.
 - Certificação de segurança IAM, resource policies ou isolamento.
 - Execução de workload ECS/Fargate no emulador.
-- Fechamento das operações de VPC/EC2, IAM, CloudWatch Metrics/Alarms, Budgets e Resource Groups Tagging API; elas serão adicionadas antes das respectivas implementações.
+- Fechamento das operações de CloudWatch Metrics/Alarms; elas serão adicionadas antes da Fase 8 (Observabilidade e hardening).
 - Spike OIDC/Cognito com callback real, que permanece pré-requisito da autenticação administrativa.
 
 ## 4. Baseline e fontes auditáveis
@@ -82,6 +82,10 @@ Os números abaixo agrupam unidades que referenciam cada serviço, inclusive tes
 | ECS | 929 | 102 | 32 | 1.063 |
 | CloudWatch Logs | 1.566 | 203 | 19 | 1.788 |
 | Cognito IdP | 1.414 | 152 | 0 | 1.566 |
+| EC2 | 2.172 | 550 | 3 | 2.725 |
+| IAM | 1.343 | 197 | 0 | 1.540 |
+| AWS Budgets | 42 | 3 | 0 | 45 |
+| Resource Groups Tagging API | 77 | 5 | 0 | 82 |
 
 Como existem falhas publicadas em todos os serviços, nenhum fluxo será considerado validado por score agregado.
 
@@ -273,18 +277,184 @@ Evidências publicadas diretamente relevantes na baseline, com resultado individ
 
 A ausência de versionamento configurado não impede a leitura `GetBucketVersioning` pelo provider. As operações de objetos, imagens e eventos não integram este fluxo. Um trace usado para conferir operações adicionais do provider deverá permanecer temporário e não poderá expor credenciais; qualquer nova operação deverá ser adicionada a esta submatriz antes da alteração do módulo.
 
+### 7.8 Terraform — Rede do laboratório (`network`, EC2/VPC)
+
+Esta submatriz cobre o módulo `network` definido em `specs/005-infra-modulos-laboratorio/spec.md`, com provider `hashicorp/aws` `6.22.0`. NAT Gateway, ALB/NLB, VPC Endpoints pagos e Route 53 permanecem excluídos. Todas as operações abaixo constam no manifesto fixado (`M=sim`); o ciclo Terraform local (apply, refresh/plan sem drift, destroy e verificação de ausência) foi concluído com sucesso em 2026-12-22 (`C=sim` para as operações exercitadas em `tests/contract/aws_emulator_matrix.json`), e `R=pendente`.
+
+| Operação | Finalidade no provider/módulo | M |
+|---|---|---|
+| `ec2:CreateVpc` | Criar a VPC isolada do laboratório. | sim |
+| `ec2:DescribeVpcs` | Ler atributos da VPC no refresh e verificação de ausência. | sim |
+| `ec2:DescribeVpcAttribute` | Ler `enableDnsSupport` e `enableDnsHostnames` no refresh. | sim |
+| `ec2:ModifyVpcAttribute` | Habilitar suporte e hostnames DNS na VPC. | sim |
+| `ec2:DeleteVpc` | Destruir a VPC no teardown. | sim |
+| `ec2:CreateSubnet` | Criar a subnet pública única do laboratório. | sim |
+| `ec2:DescribeSubnets` | Ler atributos da subnet no refresh e verificação de ausência. | sim |
+| `ec2:ModifySubnetAttribute` | Confirmar `map_public_ip_on_launch = false` quando acionado. | sim |
+| `ec2:DeleteSubnet` | Destruir a subnet no teardown. | sim |
+| `ec2:CreateInternetGateway` | Criar o Internet Gateway do laboratório. | sim |
+| `ec2:DescribeInternetGateways` | Ler estado e associação do IGW no refresh. | sim |
+| `ec2:AttachInternetGateway` | Anexar o IGW à VPC do laboratório. | sim |
+| `ec2:DetachInternetGateway` | Desanexar o IGW antes da destruição. | sim |
+| `ec2:DeleteInternetGateway` | Destruir o IGW no teardown. | sim |
+| `ec2:CreateRouteTable` | Criar a tabela de rotas pública. | sim |
+| `ec2:DescribeRouteTables` | Ler tabela, rotas e associações no refresh. | sim |
+| `ec2:CreateRoute` | Criar rota padrão `0.0.0.0/0` para o IGW. | sim |
+| `ec2:DeleteRoute` | Remover rota padrão no teardown. | sim |
+| `ec2:AssociateRouteTable` | Associar a subnet pública à tabela de rotas. | sim |
+| `ec2:DisassociateRouteTable` | Desassociar a subnet pública no teardown. | sim |
+| `ec2:DeleteRouteTable` | Destruir a tabela de rotas no teardown. | sim |
+| `ec2:CreateSecurityGroup` | Criar o security group da aplicação restrito ao CIDR do operador. | sim |
+| `ec2:DescribeSecurityGroups` | Ler security groups (incluindo default SG) no refresh. | sim |
+| `ec2:DescribeSecurityGroupRules` | Ler regras ingress/egress no refresh. | sim |
+| `ec2:AuthorizeSecurityGroupIngress` | Autorizar TCP na porta da aplicação exclusivamente para o CIDR do operador. | sim |
+| `ec2:RevokeSecurityGroupIngress` | Revogar ingress no teardown ou restrição do default SG. | sim |
+| `ec2:AuthorizeSecurityGroupEgress` | Autorizar egress restrito (HTTPS 443 e DNS VPC 53). | sim |
+| `ec2:RevokeSecurityGroupEgress` | Revogar egress no teardown ou restrição do default SG. | sim |
+| `ec2:ModifySecurityGroupRules` | Atualizar descrição ou atributos de regra quando acionado. | sim |
+| `ec2:DeleteSecurityGroup` | Destruir o security group da aplicação no teardown. | sim |
+| `ec2:CreateTags` | Aplicar tags obrigatórias e `Name` nos recursos EC2/VPC. | sim |
+| `ec2:DeleteTags` | Remover tags em atualizações. | sim |
+| `ec2:DescribeTags` | Consultar tags quando acionado pelo provider. | sim |
+| `ec2:DescribeNetworkInterfaces` | Verificar ausência de ENIs presas no teardown real. | sim |
+
+Evidências publicadas relevantes na baseline (presentes no manifesto e com `outcome=pass` em `scores.json.gz`):
+
+- `ec2.delete-vpc-with-attached-igw-dependency-violation-rejected`;
+- `ec2.delete-vpc-with-subnet-fails-dependency-violation`;
+- `ec2.route-table-routes-read-back-with-origin-and-state-beside-the-local-routes`;
+- `ec2.deleted-security-group-rejects-every-rule-mutation`;
+- `ec2.asgssh-subnet-map-public-ip-on-launch-defaults-false-and-round-trips`;
+- `ec2.delete-tags-removes-tag`.
+
+Ressalva publicada: `ec2.op-contract-create-vpc` falha na baseline `1.0.1111`; o ciclo real dos recursos da VPC será verificado pelo teste Terraform local, e roteamento/firewall reais exigem AWS real.
+
+### 7.9 Terraform — IAM das tarefas ECS (`ecs_iam`)
+
+Esta submatriz cobre o módulo `ecs_iam` definido em `specs/005-infra-modulos-laboratorio/spec.md`. O emulador testa **somente forma e ciclo de vida Terraform**; nunca valida eficácia de permissões, `PassRole` ou isolamento de segurança. Todas as operações abaixo constam no manifesto (`M=sim`); o ciclo Terraform local foi concluído com sucesso em 2026-12-22 (`C=sim` para as operações exercitadas em `tests/contract/aws_emulator_matrix.json`), e `R=pendente`.
+
+| Operação | Finalidade no provider/módulo | M |
+|---|---|---|
+| `iam:CreateRole` | Criar `ecsTaskExecutionRole` e `ecsTaskRole`. | sim |
+| `iam:GetRole` | Ler roles e trust policies no refresh e verificação de ausência. | sim |
+| `iam:UpdateRole` | Atualizar descrição ou atributos da role quando alterado. | sim |
+| `iam:UpdateAssumeRolePolicy` | Atualizar trust policy da role quando alterado. | sim |
+| `iam:DeleteRole` | Destruir roles no teardown. | sim |
+| `iam:TagRole` | Aplicar tags obrigatórias às roles. | sim |
+| `iam:UntagRole` | Remover tags em atualizações. | sim |
+| `iam:ListRoleTags` | Ler tags das roles no refresh. | sim |
+| `iam:ListRolePolicies` | Consultar políticas inline no refresh/destroy do provider. | sim |
+| `iam:ListAttachedRolePolicies` | Consultar políticas anexadas no refresh/destroy. | sim |
+| `iam:ListInstanceProfilesForRole` | Consultar instance profiles no destroy do provider. | sim |
+| `iam:CreatePolicy` | Criar políticas gerenciadas próprias de escopo mínimo (ECR/Logs e S3). | sim |
+| `iam:GetPolicy` | Ler metadados da política no refresh. | sim |
+| `iam:GetPolicyVersion` | Ler documento JSON da política no refresh. | sim |
+| `iam:ListPolicyVersions` | Listar versões da política no refresh/destroy. | sim |
+| `iam:DeletePolicy` | Destruir políticas no teardown. | sim |
+| `iam:DeletePolicyVersion` | Remover versões não padrão em atualizações. | sim |
+| `iam:TagPolicy` | Aplicar tags obrigatórias às políticas. | sim |
+| `iam:UntagPolicy` | Remover tags de políticas em atualizações. | sim |
+| `iam:ListPolicyTags` | Ler tags das políticas no refresh. | sim |
+| `iam:AttachRolePolicy` | Anexar política de escopo mínimo à respectiva role. | sim |
+| `iam:DetachRolePolicy` | Desanexar política antes da destruição da role/política. | sim |
+
+Evidências publicadas relevantes na baseline (`manifest=1`, `outcome=pass`):
+
+- `iam.create-get-role`, `iam.delete-role` e `iam.create-role-with-tags`;
+- `iam.attach-list-role-policies`;
+- `iam.create-get-policy`, `iam.delete-policy` e `iam.policy-tag-lifecycle`.
+
+### 7.10 Terraform — Cluster, Task Definition e Service ECS (`ecs_service`)
+
+Esta submatriz cobre o módulo `ecs_service` definido em `specs/005-infra-modulos-laboratorio/spec.md` (cluster ECS, task definition Fargate `awsvpc` com `app` + sidecar `postgres` e serviço com `desired_count = 1`). O emulador valida apenas o control plane; execução de containers, rede `awsvpc`, `dependsOn`, `awslogs` e estabilização Fargate são `não aplicável` no emulador e exigem AWS real. Todas as operações abaixo constam no manifesto (`M=sim`); o ciclo Terraform local de control plane foi concluído com sucesso em 2026-12-22 (`C=sim` para as operações exercitadas em `tests/contract/aws_emulator_matrix.json`), e `R=pendente`.
+
+| Operação | Finalidade no provider/módulo | M |
+|---|---|---|
+| `ecs:CreateCluster` | Criar o cluster ECS do laboratório. | sim |
+| `ecs:DescribeClusters` | Ler estado e configurações do cluster no refresh. | sim |
+| `ecs:UpdateCluster` | Atualizar configurações do cluster quando alterado. | sim |
+| `ecs:DeleteCluster` | Destruir o cluster após remoção do serviço. | sim |
+| `ecs:RegisterTaskDefinition` | Registrar definição Fargate (`app` + `postgres` sidecar). | sim |
+| `ecs:DescribeTaskDefinition` | Ler revisão e definição de containers no refresh. | sim |
+| `ecs:DeregisterTaskDefinition` | Desregistrar revisão no teardown. | sim |
+| `ecs:DeleteTaskDefinitions` | Remover revisões inativas quando suportado/habilitado. | sim |
+| `ecs:CreateService` | Criar serviço Fargate com 1 tarefa e `assign_public_ip = true`. | sim |
+| `ecs:DescribeServices` | Ler configuração e estado do serviço no refresh. | sim |
+| `ecs:UpdateService` | Atualizar definição de tarefa ou `desired_count` no rolling update. | sim |
+| `ecs:DeleteService` | Destruir o serviço antes do cluster. | sim |
+| `ecs:ListTasks` | Inventariar tarefas no control plane e pós-teardown. | sim |
+| `ecs:DescribeTasks` | Consultar metadados e IP público temporário na AWS real. | sim |
+| `ecs:StopTask` | Encerrar tarefa durante teardown quando necessário. | sim |
+| `ecs:TagResource` | Aplicar tags obrigatórias em cluster, task definition e serviço. | sim |
+| `ecs:UntagResource` | Remover tags em atualizações. | sim |
+| `ecs:ListTagsForResource` | Ler tags no refresh. | sim |
+
+Evidências publicadas relevantes na baseline (`manifest=1`, `outcome=pass`):
+
+- `ecs.cluster-lifecycle-active-to-deleted`;
+- `ecs.register-taskdef-unicode-tags-round-trip`;
+- `ecs.service-create-active-state` e `ecs.service-converges-running-count-to-desired`;
+- `ecs.delete-task-definitions-batch-deletes-inactive-revisions-and-reports-the-active-one`.
+
+Ressalva publicada: `ecs.op-contract-createCluster` falha na baseline `1.0.1111` (em cenário que inclui Service Connect / `servicediscovery`, recurso não utilizado por este projeto).
+
+### 7.11 Bootstrap, Backend S3, OIDC do GitHub e AWS Budgets (`infra/bootstrap`)
+
+Esta submatriz cobre a composição `infra/bootstrap/` definida em `specs/005-infra-modulos-laboratorio/spec.md` (bucket S3 de estado remoto com lock nativo S3 sem DynamoDB, provider OIDC do GitHub + role de deploy/destroy com escopo mínimo e orçamento mensal AWS Budgets de US$ 1). Todas as operações abaixo constam no manifesto (`M=sim`); `C=pendente` e `R=pendente`.
+
+| Operação | Finalidade no bootstrap/backend | M |
+|---|---|---|
+| `s3:CreateBucket` / `s3:HeadBucket` / `s3:DeleteBucket` | Ciclo de vida do bucket privado de estado Terraform. | sim |
+| `s3:PutBucketEncryption` / `s3:GetBucketEncryption` / `s3:DeleteBucketEncryption` | Criptografia SSE-S3 `AES256` e bloqueio de SSE-C no bucket de estado. | sim |
+| `s3:PutPublicAccessBlock` / `s3:GetPublicAccessBlock` / `s3:DeletePublicAccessBlock` | Quatro bloqueios de acesso público no bucket de estado. | sim |
+| `s3:PutBucketOwnershipControls` / `s3:GetBucketOwnershipControls` / `s3:DeleteBucketOwnershipControls` | `BucketOwnerEnforced` no bucket de estado. | sim |
+| `s3:PutBucketTagging` / `s3:GetBucketTagging` | Tags obrigatórias no bucket de estado. | sim |
+| `s3:PutObject` / `s3:GetObject` / `s3:DeleteObject` / `s3:ListObjectsV2` | Leitura, gravação e lock nativo (`.tflock`) do backend S3 na AWS real. | sim |
+| `iam:CreateOpenIDConnectProvider` | Criar o provedor OIDC `https://token.actions.githubusercontent.com`. | sim |
+| `iam:GetOpenIDConnectProvider` | Ler o provedor OIDC no refresh e verificação de ausência. | sim |
+| `iam:UpdateOpenIDConnectProviderThumbprint` | Atualizar thumbprints OIDC quando alterado. | sim |
+| `iam:AddClientIDToOpenIDConnectProvider` / `iam:RemoveClientIDFromOpenIDConnectProvider` | Gerenciar audiência `sts.amazonaws.com` do provedor OIDC. | sim |
+| `iam:TagOpenIDConnectProvider` / `iam:UntagOpenIDConnectProvider` / `iam:ListOpenIDConnectProviderTags` | Gerenciar tags obrigatórias do provedor OIDC. | sim |
+| `iam:DeleteOpenIDConnectProvider` | Remover o provedor OIDC no `destroy-all`. | sim |
+| `iam:CreateRole` / `iam:GetRole` / `iam:DeleteRole` / `iam:TagRole` / `iam:ListRoleTags` | Ciclo de vida da role OIDC do GitHub Actions. | sim |
+| `iam:CreatePolicy` / `iam:GetPolicy` / `iam:GetPolicyVersion` / `iam:ListPolicyVersions` / `iam:DeletePolicy` / `iam:AttachRolePolicy` / `iam:DetachRolePolicy` | Política de escopo mínimo do deploy/destroy do laboratório. | sim |
+| `budgets:CreateBudget` | Criar orçamento mensal de US$ 1 com notificações configuradas. | sim |
+| `budgets:DescribeBudget` | Ler orçamento no refresh e verificação de ausência. | sim |
+| `budgets:UpdateBudget` | Atualizar limite ou configuração do orçamento. | sim |
+| `budgets:DeleteBudget` | Remover o orçamento no `destroy-all`. | sim |
+| `budgets:DescribeNotificationsForBudget` / `budgets:DescribeSubscribersForNotification` | Ler notificações e assinantes no refresh do provider. | sim |
+| `budgets:CreateNotification` / `budgets:DeleteNotification` | Gerenciar alertas de custo do orçamento. | sim |
+| `budgets:TagResource` / `budgets:UntagResource` / `budgets:ListTagsForResource` | Gerenciar tags obrigatórias no recurso de orçamento. | sim |
+
+Evidências publicadas relevantes na baseline (`manifest=1`, `outcome=pass`):
+
+- `iam.e2e-oidc-client-id-federation-workflow`, `iam.oidc-provider-tag-lifecycle` e `iam.oidc-thumbprint-list-order-round-trip`;
+- `budgets.create-describe-budget-fields-roundtrip`, `budgets.create-notification-and-subscriber-roundtrip`, `budgets.delete-budget-removes-resource` e `budgets.tag-resource-and-list-tags-roundtrip`.
+
+Ressalva publicada: `iam.op-contract-create-openid-connect-provider` e `iam.get-open-id-connect-provider-contract` falham na baseline `1.0.1111`; além disso, a troca real de token JWT do GitHub OIDC (`sts:AssumeRoleWithWebIdentity`) e a eficácia da trust policy e permissões IAM exigem validação exclusivamente na AWS real. O orçamento AWS Budgets apenas envia alertas e não bloqueia gastos.
+
+### 7.12 Resource Groups Tagging API (verificação pós-teardown)
+
+Esta submatriz cobre a verificação de recursos remanescentes por tags (`Project=catalog`, `Environment=lab`) prevista em `docs/plano-mestre.md` §15.3. Todas as operações abaixo constam no manifesto (`M=sim`); `C=pendente` e `R=pendente`.
+
+| Operação | Finalidade no teardown | M |
+|---|---|---|
+| `resourcegroupstaggingapi:GetResources` | Listar quaisquer recursos etiquetados do projeto após `destroy-app` ou `destroy-all`. | sim |
+| `resourcegroupstaggingapi:GetTagKeys` | Conferir chaves de tags presentes na conta/região durante diagnóstico. | sim |
+| `resourcegroupstaggingapi:GetTagValues` | Conferir valores da tag `Project` durante diagnóstico. | sim |
+
+Evidências publicadas relevantes na baseline (`manifest=1`, `outcome=pass`):
+
+- `resourcegroupstaggingapi.tag-filter-finds-resources-across-two-services`;
+- `resourcegroupstaggingapi.resource-type-filter-narrows-tag-query`.
+
 ## 8. Matrizes pendentes por fatia
 
-Antes de qualquer implementação correspondente, esta especificação deverá ser estendida com operações e atributos de:
+Antes da implementação correspondente, esta especificação deverá ser estendida com operações e atributos de:
 
-- EC2/VPC: VPC, subnet, internet gateway, rotas, security group, endereços e interfaces necessários à topologia aprovada; NAT permanece excluído.
-- IAM: roles, policies, instance profiles e OIDC do GitHub; somente forma/ciclo de vida podem ser testados localmente, nunca eficácia de autorização.
-- CloudWatch Metrics/Alarms: métricas e alarmes efetivamente criados.
-- AWS Budgets: alerta inicial de US$ 1, lembrando que orçamento não bloqueia gastos.
-- Resource Groups Tagging API: inventário de remanescentes por tags.
-- Backend Terraform S3 e bootstrap: operações adicionais de estado, lock e teardown.
+- **CloudWatch Metrics/Alarms:** métricas customizadas e alarmes efetivamente criados na Fase 8 (Observabilidade e hardening).
 
-Uma fatia que use operação ainda não listada estará com a especificação incompleta e não deverá iniciar implementação.
+A matriz de Cognito (§7.6) já está inventariada, mas qualquer implementação de autenticação administrativa permanece bloqueada pelo spike OIDC/callback/HTTPS na AWS real. Uma fatia que use operação ainda não listada estará com a especificação incompleta e não deverá iniciar implementação.
 
 ## 9. Regras de contrato local
 
